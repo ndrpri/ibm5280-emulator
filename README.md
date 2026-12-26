@@ -102,6 +102,9 @@ il gestionale tornare in funzione nel browser.
 
 Con lo stesso lettore ho salvato le immagini di molti altri dischi,
 anche di macchine rare come il **DMD1000** e il **SAGA FOX**.
+Ho recuperato anche le immagini dei dischi da 8″ dei **General Processor
+Modello T**, prodotti nei primi anni Ottanta dal mio amico **Gianni Becattini**.
+
 Grazie, David, per aver reso possibili tutti questi recuperi!
 
 ## Licenza
