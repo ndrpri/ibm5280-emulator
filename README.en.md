@@ -12,8 +12,13 @@ a single HTML file that works offline.
 
 ## Quick start
 
-From the project directory, run the following command with Python 3.10
-or later. Choose a new output filename if the file already exists.
+Download the 0.23 HTML file and open it in a desktop browser. It works
+offline and comes with eight synthetic examples.
+[Download the HTML emulator](https://github.com/ndrpri/ibm5280-emulator/releases/download/v0.23/IBM-5280-Emulator-0.23.html).
+
+To build the HTML from source, run this command from the project directory
+with Python 3.10 or later. Choose a new output filename if the file already
+exists.
 
 ```sh
 python3 build5288.py ../Emulatore_5288.html

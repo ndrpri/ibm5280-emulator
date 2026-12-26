@@ -11,8 +11,11 @@ file HTML che funziona anche senza connessione.
 
 ## Prova rapida
 
-Dalla radice del progetto, con Python 3.10 o successivo e un nome di
-uscita nuovo, esegui
+Scarica l’HTML della 0.23 e aprilo in un browser desktop. Funziona offline
+e include otto esempi sintetici. [Scarica l’emulatore HTML](https://github.com/ndrpri/ibm5280-emulator/releases/download/v0.23/IBM-5280-Emulator-0.23.html).
+
+Per generare l’HTML dai sorgenti, esegui il comando dalla radice del
+progetto con Python 3.10 o successivo e un nome di uscita nuovo.
 
 ```sh
 python3 build5288.py ../Emulatore_5288.html
