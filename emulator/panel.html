@@ -1,0 +1,1824 @@
+<!doctype html>
+<html lang="it"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>5288 · Laboratorio IBM 5280 · 0.23</title>
+<style>
+*{box-sizing:border-box}body{background:#e5e4dc;color:#202e34;margin:0;font:15px system-ui}
+main{width:min(1220px,94%);margin:3vh auto}header,.bar,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-top:6px solid #1a384b;padding:16px 0 22px}h1{font-size:clamp(22px,3vw,34px);letter-spacing:-1px;margin:0}
+small,h2,label,footer{font:bold 12px ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 312px;gap:18px}
+.monitor{background:#343e40;border-radius:12px;padding:18px;color:#f5f2e7;border:2px solid #4e5656;box-shadow:0 4px 0 #1c2729}
+.bar{margin:0 4px 16px}.led{color:#a7f7a5}
+.glass{container-type:inline-size;background:radial-gradient(ellipse,#122e23,#061611);border-radius:7% / 10%;padding:5% 4%;box-shadow:inset 0 0 30px #000b;border:5px solid #1e2526}
+pre{margin:0;font:2.035cqw/1.26 'Courier New',monospace;color:#9cf4a4;text-shadow:0 0 5px #60f28280;white-space:pre}
+aside,.controls{background:#f7f6f0;border:1px solid #c6c7bc;border-radius:6px;padding:16px}
+h2{margin:0 0 12px;color:#315b73}hr{border:none;border-top:1px solid #cecec5;margin:16px 0}
+button,select,.file{cursor:pointer;border:1px solid #abb3b2;border-radius:4px;padding:10px;font:600 14px system-ui;background:#fff;color:#203b4b}
+button:hover,.file:hover{background:#e0edea}button:disabled{opacity:.5;cursor:default}
+.primary{color:white;background:#1f566f}.primary:hover{background:#174259}
+#cmd[aria-pressed=true]{background:#ffe5a0;border-color:#946831}
+#cmdKeys{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+#cmdKeys button{padding:7px 10px}
+select{max-width:100%}.controls{margin-top:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#program{width:100%;margin-bottom:10px;font: bold 16px monospace}
+#disk{overflow-wrap:anywhere;font-size:13px;margin:12px 0 0}
+dl{display:grid;grid-template-columns:1fr auto;gap:7px;margin:0}dd,code,#regs{font:14px ui-monospace,monospace;margin:0}
+code{display:block;color:#154e67;margin-top:8px;overflow-wrap:anywhere}
+#regs{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;margin-top:12px}#regs span{display:flex;justify-content:space-between}
+#regs b{color:#204f63}#status{min-height:22px;margin:13px 0 0;font-size:14px}
+footer{padding:18px 0;color:#43525a;letter-spacing:.3px;line-height:1.6}details{line-height:1.55;max-width:86ch}summary{cursor:pointer;font-weight:600}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.monitor{padding:10px}.bar{margin-bottom:9px}#regs{grid-template-columns:repeat(2,1fr)}}
+#screen{width:80ch;cursor:crosshair;user-select:none;--ink:#87df97;--bg:#0b2118;color:var(--ink);font-weight:bold}
+#screen span{display:inline-block;vertical-align:top;overflow:hidden;height:1.26em}
+.hi{--ink:#c2ffcd;color:var(--ink);text-shadow:0 0 6px #84ff99}
+.rev{background:var(--ink);color:var(--bg);text-shadow:none}
+.ul{text-decoration:underline;text-underline-offset:.14em}
+.over{text-decoration:overline}
+.sep{background-image:linear-gradient(90deg,currentColor 1px,transparent 1px);background-size:1ch 100%;box-shadow:inset -1px 0 currentColor}
+#screen.off .blink{color:transparent;text-shadow:none;text-decoration:none}
+#screen.off .blink.sep{background-image:linear-gradient(90deg,var(--ink) 1px,transparent 1px);box-shadow:inset -1px 0 var(--ink)}
+#screen.off .blink.rev.sep{background-image:linear-gradient(90deg,var(--bg) 1px,transparent 1px);box-shadow:inset -1px 0 var(--bg)}
+.inspect{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:8px;flex-wrap:wrap}
+#cell{font:13px monospace;color:#e3e7df}
+#blink{color:#f7f6f0;background:#263235;border:1px solid #728084;font:12px system-ui;padding:6px 10px}
+#blink:hover{background:#465757}
+[hidden]{display:none!important}
+#crt{position:relative}
+#loader{position:absolute;inset:0;color:#9cf4a4;font:bold 2.035cqw/1.26 'Courier New',monospace;text-shadow:0 0 5px #60f28280}
+#loader label,#loader input{font:inherit;text-transform:none;letter-spacing:normal;color:inherit;text-shadow:inherit}
+#loader label{display:block;height:1.26em}
+#loader input{width:9ch;background:#8bf39710;border:0;border-bottom:1px solid #79d799;outline:none;border-radius:0;padding:0;caret-color:#adffbd}
+#loader input:focus{background:#94ffab24;border-color:#c3ffbc}
+#loader #device{width:4ch}#loader #partition{width:2ch}
+#notice{color:#ffd688;margin-top:2em}
+#directory{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+#directory button{font: bold 13px monospace;padding:7px}
+#trace{font:13px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:17em;overflow:auto}
+#inputs{position:absolute;inset:0;pointer-events:none;font:bold 2.035cqw/1.26 'Courier New',monospace}
+#inputs input{position:absolute;pointer-events:auto;font:inherit;color:#b5ffc3;background:#245039;border:0;border-bottom:1px solid #9cf4a4;padding:0;outline:0;caret-color:#fff}
+#inputs input:focus{color:#102a18;background:#b1ffc0;caret-color:#102a18}
+#drive{margin:12px 0;padding:12px;background:#e8eee8;border-radius:4px}
+#drive input,#drive select{width:100%;margin:4px 0 10px;padding:7px;border:1px solid #abb3b2;border-radius:4px;background:white;font:14px monospace}
+#openDisk{margin:6px 0 0}
+#readLog{font:12px/1.6 monospace;white-space:pre-wrap;max-height:160px;overflow:auto}
+#drive summary{font-size:13px;margin-top:8px}
+#activity{font:13px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px}
+#profile{font-size:13px;line-height:1.45;margin:10px 0}
+#clearProfile{font-size:12px;padding:5px 8px}
+#progress{color:#315b73;font:13px/1.5 monospace;white-space:pre-wrap}
+#drive #autoPrint{width:auto;margin:0 6px 0 0;vertical-align:middle}
+#drive .automatic{display:flex;align-items:center;font:600 14px system-ui;letter-spacing:0;text-transform:none}
+#printState{font-size:13px;overflow-wrap:anywhere;line-height:1.4;margin:8px 0}
+#spool div{font:12px monospace;margin:0 0 8px;color:#315b73}
+#ramInfo{font-size:13px;margin:6px 0;color:#315b73}
+#range{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+#range input{font:15px monospace;padding:6px;width:6ch;box-sizing:content-box}
+#spool button{margin:4px 0;width:100%}
+#preview{width:min(1120px,93vw);border:0;border-radius:8px;background:#f7f6f0;color:#203b4b}
+#preview::backdrop{background:#102a18a6}
+#claimPicker,#claimReview{width:min(560px,94vw);padding:24px;color:#203b4b;background:#f7f6f0;border:0;border-radius:8px}
+#claimPicker::backdrop,#claimReview::backdrop{background:#102a18a6}
+#claimPicker :is(input,select){display:block;font:16px monospace;padding:8px;width:100%;margin:12px 0}
+#claimCounts{white-space:pre-line;font:15px/1.6 monospace}
+#museum{width:min(900px,95vw);padding:24px;border:0;border-radius:8px;background:#f7f6f0;color:#203b4b}
+#museum::backdrop{background:#102a18a6}
+#museum h2{margin:8px 0}
+#museumFields,.labActions{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0;align-items:end}
+#museumFields label{display:grid;gap:4px;font-size:14px;max-width:100%}
+#museumFields input,#museumFields select{max-width:100%;min-width:0;font:16px monospace;padding:7px}
+#museumPaper{color:#141b18;background:white;max-height:40vh;overflow:auto;line-height:1.55;padding:12px;border:1px solid #d5dad6}
+#museumPaper:empty{display:none}
+#museumRun{background:#15584e;color:white}
+@media print{#museum{display:none!important}#museum::backdrop{background:transparent}}
+#textEditor{width:min(920px,95vw);padding:20px;border:0;border-radius:8px;background:#f7f6f0;color:#203b4b}
+#textEditor::backdrop{background:#102a18a6}
+#letter{display:block;width:100%;height:min(47vh,32em);resize:vertical;padding:14px;
+  background:#0b2118;color:#9cf4a4;border:2px solid #343e40;border-radius:6px;
+  font:clamp(14px,1.8vw,17px)/1.35 'Courier New',monospace;caret-color:white}
+#letterStatus{font:14px monospace;margin:10px 0}
+#letterError{color:#8d351f}
+#motion,#documentEntry{color:#203b4b;background:#f7f6f0;width:min(460px,94vw);padding:24px;border:0;border-radius:8px}
+#motion::backdrop,#documentEntry::backdrop{background:#102a18a6}
+#motion select,#motion input,#documentEntry :is(input,select){font:16px monospace;width:100%;margin:7px 0 16px;padding:9px}
+#floppyInfo{font-size:13px;overflow-wrap:anywhere;line-height:1.45}#docError{color:#8d351f}
+#motionError{color:#8d351f}#copyInfo{font-size:13px;overflow-wrap:anywhere;line-height:1.45}
+#sheets{height:56vh;overflow:auto;background:#d7dcda;padding:12px}
+#sheets pre{color:black;background:white;font:12px/1.2 "Courier New",monospace;text-shadow:none;
+  width:132ch;margin:0 auto 12px;padding:24px;box-sizing:content-box}
+#paper{display:none}
+@page tabulato{size:A4 portrait;margin:12mm}
+@page{size:A4 landscape;margin:16mm}
+@media print{
+  body{margin:0;background:white;color:black}
+  main,#preview,#textEditor{display:none}
+  #preview[open]::backdrop,#textEditor[open]::backdrop{background:transparent}
+  #paper.job{page:tabulato;width:132ch;font:6.5pt/1.35 "Courier New",monospace}
+  #paper.job span{display:block;break-after:page}
+  #paper.job span:last-child{break-after:auto}
+  #paper{display:block;color:black;background:white;text-shadow:none;
+    font:13pt/1.35 "Courier New",monospace;width:80ch;margin:0 auto}
+}
+</style>
+<main><header><h1>IBM 5288　<span style="font-weight:400">Laboratorio</span></h1><small>Emulatore sperimentale　/　0.23</small></header>
+<div class="layout"><div>
+<div class="monitor"><div class="bar"><small>5281　 /　 24 × 80</small><small class="led" id="cmdState" role="status"></small><small class="led" id="state"></small></div>
+<div class="glass"><div id="crt"><pre id="screen"></pre>
+<div id="inputs" hidden></div>
+<div id="loader" hidden>
+<div>0</div>
+<label>Program name:　<input id="pname" maxlength="8" autocomplete="off" spellcheck="false" autofocus></label>
+<label>Device address:　<input id="device" maxlength="4" autocomplete="off"></label>
+<label>Partition number:　<input id="partition" maxlength="2" autocomplete="off"></label>
+<div style="text-align:right">05-00</div>
+<div style="padding-left:20ch">Press ENTER</div>
+<div id="notice" role="alert"></div></div></div></div>
+<div class="inspect"><div id="cell">Seleziona una cella del video</div>
+<button id="blink">Lampeggio attivo</button></div></div>
+<div class="controls"><button id="enter" class="primary">ENTER</button>
+<button id="cmd" hidden aria-pressed="false" aria-controls="cmdKeys" title="Premi e rilascia ⌘, poi digita la cifra">CMD · ⌘ poi cifra</button>
+<span id="cmdKeys" hidden><span role="status">CMD attivo · scegli la cifra</span></span>
+<button id="prevRecords" hidden>Indietro</button>
+<button id="nextRecords" hidden>Avanti</button>
+<button id="editMotion" hidden>Modifica descrizione…</button>
+<button id="undoMotion" hidden>Annulla modifica</button>
+<button id="exportCopy" hidden>Salva copia DSK</button>
+<button id="chooseClaim" hidden>Scegli sinistro…</button>
+<button id="reprintClaims" hidden>Ristampa giornaliero…</button>
+<button id="undoClaims" hidden>Annulla modifica E4</button>
+<button id="docAdd" hidden>Nuova voce / modifica</button>
+<button id="undoFloppy" hidden>Annulla modifica 4000</button>
+<button id="saveFloppy" hidden>Salva floppy IMD</button>
+<button id="backList" hidden>Torna all’elenco</button>
+<button id="printScreen" hidden>Stampa schermata</button>
+<button id="cmd2" hidden aria-keyshortcuts="F2">Nuova ricerca · CMD-2 (F2)</button>
+<button id="cmd0" hidden aria-keyshortcuts="F10">Menu · CMD-0 (F10)</button>
+<button id="sampleBranch" hidden>Ramo di esempio</button><button id="restartApp" hidden>Riavvia programma</button><button id="menu" hidden>Torna al menu · Esc</button><button id="restore">Ripristino · Esc</button><button id="debug">Debugger</button>
+<button id="run"  class="primary">Esegui</button><button id="step">Passo</button><button id="reset">Riavvolgi</button>
+<select id="rate" aria-label="Velocità indicativa"><option value="8000">Lenta</option><option selected value="32000">Normale</option><option value="160000">Rapida</option></select>
+<button id="advance">Salta attesa</button></div>
+<p id="status" role="status"></p></div>
+<aside>
+<h2 id="heading">Catalogo · 4000</h2>
+<div id="directory"></div><select id="program" aria-label="Programma"></select>
+<button id="open">Apri IMD</button> <input type="file" id="file" accept=".imd" hidden>
+<button id="examples">Esempi</button>
+<button id="binary">Analizza BIN</button><input id="bin" type="file" accept=".bin" multiple hidden>
+<button id="openDisk">Apri DSK 4400</button><input id="dsk" type="file" accept=".dsk" hidden>
+<section id="drive" hidden>
+<h2>4400 · Origine in sola lettura</h2>
+<div id="copyInfo" role="status"></div>
+<label for="app">Programma iniziale</label><select id="app"></select>
+<label for="date">Data di sistema simulata</label><input id="date" type="date" min="1900-01-01" max="2155-12-31">
+<button id="boot" class="primary">Avvia dal 4400</button>
+<hr><h2>4000 · Scrittura su copia</h2>
+<button id="attach">Collega floppy 2D</button><input id="imd" type="file" accept=".imd" multiple hidden>
+<code id="floppy"></code>
+<div id="floppyInfo" role="status"></div>
+<hr><h2>Stampanti</h2>
+<label class="automatic"><input id="autoPrint" type="checkbox" checked>Apri stampa a fine lavoro</label>
+<div id="printState" role="status"></div>
+<div id="ramInfo"></div><div id="spool"></div>
+<div id="activity"></div><details><summary>Ultime letture dal disco</summary><div id="readLog"></div></details></section>
+<div id="profile"></div><button id="clearProfile" hidden>Scollega sistema</button>
+<p id="disk"></p><hr>
+<h2>Partizione · foreground</h2>
+<dl><dt>Indirizzo</dt><dd id="pc"></dd><dt>Istruzioni</dt><dd id="count"></dd><dt>Scritture video</dt><dd id="writes"></dd></dl>
+<code id="instruction"></code><div id="progress"></div><div id="trace"></div><hr>
+<div class="bar"><h2 style="margin:0">Registri</h2><select id="bank" aria-label="Gruppo di registri"></select></div>
+<div id="regs"></div></aside></div>
+<footer>IBM 5280　 /　 Immagini di origine in sola lettura <span>Locale · Nessuna connessione</span></footer>
+<details><summary>Come funziona e cosa manca</summary>
+<p>Premi e rilascia ⌘, poi premi una cifra da 0 a 9. In alternativa clicca CMD e poi la cifra. Esc annulla la selezione. Ogni programma decide quali comandi accettare. Le scorciatoie F2 e F10 restano attive quando sono indicate.</p>
+<p>In E6 scegli 4. Il floppy di servizio include il catalogo vuoto ricostruito. Nuova voce / modifica registra il nome, l’unità e il numero di righe tramite DIRUPDAT. Usa lo stesso nome per aggiornare la voce. La funzione registra i dati di catalogo, senza creare il testo di una lettera. D e Invio, poi nome e Invio, depennano una voce. Invio da solo prosegue o torna al menu documenti.</p>
+<p>Le scritture supportate sul 4000 restano sulla copia in memoria. Salva floppy IMD conserva la copia modificata in un nuovo file. Prima di chiudere o sostituire i floppy salva le modifiche. Per riaprirle torna al menu con Esc, scegli Collega floppy 2D e seleziona la copia IMD. Puoi selezionare insieme anche il floppy 0.17. Per il solo emulatore.</p>
+<p>La 0.18 cerca i programmi sui floppy collegati e cambia disco su richiesta LOAD. In A5, B5, C3, D7 e D9 conferma con Invio la richiesta del floppy. A5 usa due moduli recuperati, con abbinamento sperimentale. Le altre quattro voci sono ricostruzioni. D9 mostra MOV37, incluso il primo record diverso dagli altri. B5 consente di consultare prima nota, piano dei conti e partitario. I saldi del mastro restano da ricostruire. C3 permette di esportare l’intera immagine del disco, inclusi gli archivi contabili.</p>
+<p>In D7 scegli Modifica descrizione per provare una variazione su una copia in memoria. Sono modificabili le descrizioni riconosciute dei movimenti, fino a 20 caratteri. Annulla modifica ripristina la versione precedente. Salva copia DSK crea un nuovo file con l’intero disco, dati privati inclusi. Per riaprirlo scegli Apri DSK 4400, seleziona la copia e premi Avvia dal 4400. Il cambio disco o la chiusura scartano le modifiche non salvate. I file generati sono per l’emulatore.</p>
+<p>In A3, B6, C4, C6 e in alcune voci di D2, E2, E3 ed E5, se il disco richiesto non contiene il modulo, una finestra propone una ricostruzione dimostrativa. Questi strumenti operano in memoria. Scegli Prepara, poi Stampa / PDF. Esc torna al menu. In D5, scelta 1 e poi 6, Ramo di esempio compila i campi con un ramo disponibile.</p>
+<p>In B2 digita 2 e premi Invio per l’elenco. Scegli una riga, per esempio 01, e premi Invio per leggere le schede. F2 torna alla ricerca. Il pulsante Torna all’elenco ripristina la pagina salvata. In E3 premi Invio alla richiesta del disco A e scegli 2 per la lista alfabetica. Il floppy 0.17 contiene il menu e il programma di stampa recuperati da settori privi di etichetta attiva. La lista adatta i campi del portafoglio nel solo buffer di lettura e salta le voci cancellate. Per una prova breve digita BA, Tab, BB e Invio. Per la scelta 1 è disponibile una ricostruzione per codice.</p>
+<p>In D4, se manca il programma della scelta 3, il pannello usa la scelta 2, poi 1 e 3 del piano dei conti. Le sei aree dei totali del programma riconosciuto partono da zero in memoria. In E6 la scelta 3 apre il lettore ricostruito. Digita il nome del documento, controlla il 4000 e premi Invio. Scegli Stampa / PDF.</p>
+<p>Se un programma segnala un errore di lettura riconosciuto, il tabulato rimane disponibile come parziale e il pannello sospende la stampa automatica. Controlla le segnalazioni prima di usare importi e totali. Le modifiche delle ritenute restano nella memoria temporanea del programma.</p>
+<p>Il floppy di servizio 0.16 contiene cinque programmi ricostruiti per questo emulatore. In D1, le scelte 2, 3, 5 e 6 leggono i record dal 4400 in ordine fisico. Il campo evidenziato propone il prossimo record. Per saltare a una posizione, digita il numero e premi Invio. I campi storici sono mostrati come testo EBCDIC senza interpretare codici e importi. La scelta 4 prepara su P1 un intervallo di TAB0314 o TAB0508. I due estremi sono inclusi. Esc torna al menu iniziale.</p>
+<p>Il prompt è una ricostruzione locale. Scrivi il nome oppure scegli un programma del catalogo. Lascia 4000 e la partizione vuota. Tab e frecce verticali cambiano campo. ENTER avvia il codice, Esc riporta al prompt. LOAD e CFLOAD01 richiamano il prompt simulato in modalità terminale.</p>
+<p>Con il 4400 collegato, scegli Collega floppy 2D per montare anche il 4000. Le chiamate LOAD e le letture usano il dispositivo indicato dal programma. In Stampanti puoi aprire il tabulato prodotto dalle istruzioni WRT. Il pannello conserva l’ultimo tabulato di ciascuna stampante fino alla sostituzione, allo svuotamento o allo scollegamento del disco. Per le stampe avviate da floppy, alcuni aggiornamenti di record esistenti vengono simulati in RAM e scartati al cambio di programma. Il disco resta in sola lettura. A fine lavoro si apre la finestra di stampa del Mac. Puoi scegliere le pagine, salvare in PDF o annullare. Se il programma usa due stampanti, le pagine di P1 precedono quelle di P2. Per ristamparle separatamente usa i pulsanti delle stampanti. Disattiva Apri stampa a fine lavoro per usare solo le anteprime manuali. Svuota coda elimina il tabulato dalla memoria. Aprendo direttamente il file HTML viene usata la stampa del browser. Se il programma richiede una scrittura non simulata, l’esecuzione si ferma e il tabulato può essere parziale.</p>
+<p>Durante la consultazione, Torna all’elenco ripristina la pagina conservata in memoria dall’emulatore. Funziona anche se il programma tenta una scrittura. Stampa schermata apre la finestra del browser per stampare o salvare in PDF le 24 righe di 80 colonne già visualizzate, in nero su bianco. I campi nascosti e le modifiche in corso sono esclusi. La gestione dei comandi SCS della 5256 è parziale.</p>
+<p>Apri DSK 4400 legge l’indice di una copia locale da 10.027.008 byte. Seleziona un programma iniziale e la data di sistema, poi premi Avvia dal 4400. La data vale per la sessione avviata. Dopo un messaggio di errore del programma, ENTER simula la conferma con codice 24 quando compare la richiesta. Quando compaiono i pulsanti CMD, usa F2 per tornare alla ricerca o F10 per richiedere il menu al programma. I dati ancora da confermare vengono scartati. Sulla seconda scheda usa ENTER per tornare all’elenco. Riavvia ricarica il programma corrente. Durante la consultazione il pannello sospende le schede senza campi attivi per consentire la lettura. Premi ENTER per passare alla successiva. Le schede segnalate usano un’interpretazione sperimentale di un dato non numerico. Il pannello usa la configurazione SYSIPL e PARTS trovata sull’immagine. Non esegue un IPL completo. File, indici e codice vengono letti a richiesta. Le scritture su disco sono bloccate. L’elenco comprende anche archivi che non sono programmi.</p>
+<p>In Analizza BIN seleziona insieme SYSIPL, PARTS e uno o più moduli applicativi 0115. Il primo modulo della selezione è il menu iniziale. LOAD su D2 risolto a 4400 può richiamare gli altri moduli selezionati. Puoi anche caricare prima i due file di sistema e poi un modulo alla volta. Esegui parte dall’ingresso del modulo. Passo mostra ogni istruzione. Scollega sistema rimuove la configurazione dalla sessione. Senza configurazione l’analisi si ferma al primo accesso esterno.</p>
+<p>La pagina usa una copia locale dell’area comune e i parametri della partizione 0. Simula l’aggancio a un solo terminale libero. Completa i campi evidenziati e premi ENTER per inviare il record al programma. Nei campi di testo puoi premere ENTER prima della fine. Il terminale aggiunge gli spazi mancanti. Il terminale simula lo stato 06. Esc riavvia il modulo iniziale. Con i soli BIN la prova si arresta su OPEN. Con una DSK sono disponibili alcune modalità OPEN, READ e POSN. Riavvolgi ricrea la partizione e azzera la prova.</p>
+<p>Nel debugger CHARSET e ATTRIB mostrano subito la griglia quando li selezioni. Per gli altri programmi premi Esegui. Riavvolgi ricarica l’oggetto all’indirizzo 0300. Passo esegue una sola istruzione. Salta attesa completa il ciclo DECR corrente. Prova ORBITA in modalità rapida per osservare i quattro passaggi.</p>
+<p>Il pannello usa gli oggetti degli otto esempi assemblati. Puoi anche aprire le immagini di laboratorio DEMO88, LAB528, RIENTRO, VIAIBM, VIDEO88 e ORBITA in formato Diskette 1 FM 500. Il file rimane in memoria e non viene modificato.</p>
+<p>CRTMM in CP037 o NC, attributi 20–3F, IF BRn IS/NOT 0, DECR e GOTO. Alcuni glifi nativi sono approssimati. Seleziona una cella sul video per leggere il byte sorgente e l’attributo attivo. Il lampeggio si può sospendere anche durante l’esecuzione. LOAD e CALL CFLOAD01 sono punti di arresto simulati. Il display è approssimativo e la velocità è indicativa. Non sono implementati IPL, tastiera IBM completa, ROS, supporto COBOL completo e periferiche fisiche.</p></details>
+</main>
+<dialog id="preview">
+<div class="bar"><strong id="jobTitle"></strong><button id="dismiss">Chiudi</button></div>
+<p id="jobInfo"></p>
+<div id="range"><label>Da pagina <input id="fromPage" type="number" min="1"></label>
+<label>A pagina <input id="toPage" type="number" min="1"></label><strong id="rangeCount"></strong></div>
+<div id="sheets"></div>
+<div class="controls"><button id="send" class="primary" hidden></button><button id="pdf">Stampa / PDF…</button>
+<button id="empty">Svuota coda</button></div>
+<p id="jobResult" role="status"></p></dialog>
+<dialog id="claimPicker" aria-labelledby="claimTitle">
+<form id="claimForm"><h2 id="claimTitle"></h2>
+<label for="claimFilter">Filtra per numero o parte del codice</label>
+<input id="claimFilter" autocomplete="off" inputmode="numeric">
+<label for="claimList">Esercizio / prefisso / numero / società</label>
+<select id="claimList" size="10" required></select>
+<div id="claimCount"></div>
+<div class="controls"><button type="submit" class="primary">Compila i campi</button>
+<button type="button" id="cancelClaim">Chiudi</button></div></form></dialog>
+<dialog id="claimReview" aria-labelledby="claimReviewTitle">
+<h2 id="claimReviewTitle"></h2>
+<p>La prova è terminata in memoria. Controlla il numero di voci prima e dopo l’operazione.</p>
+<div id="claimCounts"></div>
+<p>Applica solo per provare il risultato nell’emulatore. Gli indici ricostruiti possono differire da quelli conservati. Il file originale resta intatto.</p>
+<div class="controls"><button id="discardClaims" class="primary">Scarta prova</button>
+<button id="applyClaims">Applica alla copia 4400</button></div></dialog>
+<dialog id="museum" aria-labelledby="museumTitle">
+<form id="museumForm">
+<small>IBM 5288　 /　 RICOSTRUZIONE DIMOSTRATIVA</small>
+<h2 id="museumTitle"></h2>
+<p id="museumInfo"></p>
+<div id="museumFields"></div>
+<div class="labActions"><button type="submit" id="museumRun">Prepara</button>
+<button type="button" id="museumPrint" disabled>Stampa / PDF…</button>
+<button type="button" id="museumBack">Menu · Esc</button></div>
+<p role="status" id="museumCount"></p>
+<pre id="museumPaper"></pre>
+</form>
+</dialog>
+<dialog id="textEditor" aria-labelledby="letterTitle">
+<div class="bar"><strong id="letterTitle"></strong><small>4000 · Editor ricostruito</small></div>
+<textarea id="letter" aria-label="Testo del documento" wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
+<div id="letterStatus"></div>
+<div id="letterHint"></div>
+<p id="letterError" role="alert"></p>
+<div class="controls">
+<button id="saveLetter" class="primary">Registra sul 4000</button>
+<button id="printLetter">Stampa / PDF…</button>
+<button id="closeLetter">Torna al menu documenti</button>
+</div></dialog>
+<dialog id="documentEntry">
+<form id="documentForm">
+<h2>E6 · Voce di catalogo</h2>
+<p>Un nome esistente aggiorna la voce. Il testo del documento resta separato. La data è quella del sistema simulato.</p>
+<label for="docName">Nome documento</label>
+<input id="docName" maxlength="17" required autocomplete="off" placeholder="Fino a 17 lettere o cifre">
+<label for="docUnit">Unità del documento</label>
+<select id="docUnit"><option value="4000">4000 · D1</option><option value="4400">4400 · D2</option></select>
+<label for="docMax">Righe massime</label>
+<input id="docMax" type="number" min="1" max="65535" required value="100">
+<label for="docLines">Righe utilizzate</label>
+<input id="docLines" type="number" min="0" max="65535" required value="0">
+<div id="docError" role="alert"></div>
+<div class="controls"><button type="submit" class="primary">Registra su copia</button>
+<button type="button" id="cancelDoc">Annulla</button></div>
+</form></dialog>
+<dialog id="motion">
+<form id="motionForm">
+<h2>D7 · Modifica su copia</h2>
+<p>Il disco di partenza resta intatto. Salva la copia DSK per conservare le modifiche dopo la chiusura.</p>
+<label for="motionCode">Codice movimento</label><select id="motionCode"></select>
+<label for="motionText">Descrizione · 20 caratteri</label>
+<input id="motionText" maxlength="20" required autocomplete="off" spellcheck="false">
+<div id="motionError" role="alert"></div>
+<div class="controls"><button type="submit" class="primary">Applica alla copia</button>
+<button type="button" id="cancelMotion">Annulla</button></div>
+</form></dialog>
+<pre id="paper"></pre>
+<script>
+/*CORE*/
+const el=id=>document.getElementById(id);
+const examples=new Map(Object.entries(bundled).map(([k,v])=>[k,Uint8Array.from(atob(v),c=>c.charCodeAt(0))]));
+let programs,cpu,running=false,previous=0,error='';
+for(let n=0;n<128;n+=16) el('bank').add(new Option(n+'–'+(n+15),n));
+el('bank').value='96';
+let terminal=true,asking=false,diagnostic=null,historyLines=[],profile=null;
+let rootProgram=null,route=[],mounted=null,busy=null;
+function unmount4400(){
+  mounted=null;
+  el('app').replaceChildren();
+  el('activity').textContent='';el('readLog').textContent='';el('printState').textContent='';
+  if(profile?.disk)profile=null;
+}
+el('openDisk').onclick=()=>el('dsk').click();
+el('dsk').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  e.target.value='';running=false;
+  try{
+    const disk=await mount4400(file);
+    const systems=[...disk.entries.keys()].filter(name=>/^SYSIPL[0-9]{2}$/.test(name) &&
+      disk.entries.has('PARTS0'+name.slice(-2)));
+    check(systems.length===1,'Serve una sola coppia SYSIPL e PARTS.');
+    const ipl=systems[0],parts='PARTS0'+ipl.slice(-2);
+    const names=[...disk.entries.keys()].filter(n=>n!==ipl && n!==parts &&
+      disk.entries.get(n).size>=1280 && disk.entries.get(n).size<=65536).sort();
+    check(names.length,'Nessun candidato per il caricamento.');
+    const media=mounted?.media,selected=el('app').value;
+    if(media)disk.floppy=media[0].drive;
+    profile=null;
+    mounted={disk,ipl,parts,jobs:new Map(),media,filename:file.name};
+    el('printState').textContent='';
+    el('app').replaceChildren(...names.map(name=>new Option(name,name)));
+    if(names.includes(selected))el('app').value=selected;
+    prompt4000('4400 collegato. Scegli il programma iniziale e la data, poi premi Avvia dal 4400.');
+  }catch(err){el('status').textContent=err.message;}
+};
+el('attach').onclick=()=>el('imd').click();
+async function connect4000(...files){
+  const choice=mounted,source=cpu;
+  try{
+    check(choice && !busy,'Attendi la fine della lettura.');
+    check(files.length>=1 && files.length<=8,'Seleziona da uno a otto floppy.');
+    const media=await Promise.all(files.map(async file=>({name:file.name,drive:await mount4000(file)})));
+    if(choice!==mounted || source!==cpu)return;
+    check(!busy && !Array.from(cpu?.files.values()||[]).some(f=>f.floppy),
+          'Floppy in uso. Torna al menu prima di cambiarlo.');
+    choice.media=media;
+    choice.disk.floppy=media[0].drive;
+    choice.floppyInfo='';
+    if(cpu?.disk && cpu.request?.physical==='4000'){
+      error='';await serviceDisk(cpu,true,cpu.request);
+    }
+    draw();
+  }catch(e){if(choice===mounted)el('floppy').textContent=e.message;}
+}
+el('imd').onchange=e=>{
+  const files=Array.from(e.target.files);e.target.value='';
+  if(files.length)connect4000(...files);
+};
+el('boot').onclick=async()=>{
+  const selected=mounted,name=el('app').value,date=el('date').value;
+  if(!selected)return;
+  const {disk,ipl,parts}=selected;
+  el('boot').disabled=true;running=false;
+  try{
+    const system=foregroundProfile(await disk.read(ipl),await disk.read(parts));
+    setSystemDate(system,date);system.disk=disk;
+    const bytes=await disk.read(name);
+    if(selected!==mounted)return;
+    loadBinary(bytes,name,system);
+    running=true;previous=performance.now();draw();
+  }catch(err){if(selected===mounted)el('status').textContent=err.message;}
+  finally{el('boot').disabled=false;}
+};
+const fields=['pname','device','partition'];
+function prompt4000(message='Digita un nome dal catalogo e premi ENTER.'){
+  if(diagnostic)cpu=null;
+  rootProgram=null;route=[];diagnostic=null;terminal=true;asking=true;running=false;error='';
+  el('pname').value='';el('device').value='4000';el('partition').value='';
+  el('notice').textContent='';
+  draw();
+  el('status').textContent=message;
+  el('pname').focus();
+}
+function launch(){
+  const name=el('pname').value.trim().toUpperCase();
+  try{
+    cpu=loadForeground(programs,name,el('device').value,el('partition').value);
+  }catch(e){
+    el('notice').textContent=e.message;
+    const field=el('device').value.trim()!=='4000'?'device':el('partition').value.trim()?'partition':'pname';
+    el(field).select();
+    return;
+  }
+  el('program').value=name;
+  asking=false;error='';running=true;previous=performance.now();
+  draw();
+}
+function mountPrompt(){
+  return ((['INIZIO','TOPDUM'].includes(diagnostic?.name) && cpu?.form?.index===5) ||
+    (diagnostic?.name==='PRD200' && [5,6].includes(cpu?.form?.index))) &&
+    cpu.form.fields.length===1 && cpu.form.fields[0].type===1 &&
+    cpu.form.fields[0].n===1 && /PREMERE +ENTER/.test(cpu.display());
+}
+function submitRecord(command=null){
+  if(!cpu?.form && cpu?.accept==null)return;
+  const inputs=Array.from(el('inputs').querySelectorAll('input'));
+  if(command===null && inputs.some(input=>input.type==='password' && !input.value.trim())){
+    el('status').textContent='Inserisci la chiave o premi Esc per tornare al menu.';
+    return;
+  }
+  try{
+    const list=diagnostic?.navigation && cpu.form?.index===diagnostic.navigation.list && command===null
+      ?cpu.copyAtForm():null;
+    const values=command===null?inputs.map(input=>input.value):[];
+    if(cpu.editor && cpu.form?.index===3 && command===null){
+      openLetter(values);
+      return;
+    }
+    if((mountPrompt() || (diagnostic?.name==='DIRLISTP' && cpu.form?.index===1)) && values[0]==='')values[0]=' ';
+    if(command===null && diagnostic?.name==='DIRLISTP' && cpu.form?.index===2){
+      const drive=cpu.disk.floppy,entry=drive.entries.get('DIRLISTF'),bytes=drive.records(entry.name);
+      let found=false;
+      for(let j=0;j<bytes.length;j+=40){
+        if(!drive.deleted(entry,j/40+1) && decodeText(bytes.subarray(j,j+17)).trimEnd()===values[0].trim())found=true;
+      }
+      check(found,'Nome assente dal catalogo. Correggi il campo 1 o premi Esc per il menu.');
+    }
+    cpu.submit(values,command);
+    if(list)diagnostic.list=list;
+  }
+  catch(e){
+    el('status').textContent=e.message;
+    const number=/campo (\d+)/.exec(e.message);
+    if(number)inputs[Number(number[1])-1]?.focus();
+    return;
+  }
+  if(cpu.printUpdates && cpu.lastInput.startsWith('ENTER')){
+    for(const [address,q] of cpu.printers){
+      if(q.pages.length && mounted.jobs.get(address)?.printer===q)
+        cpu.printers.set(address,new Printer5288(address));
+    }
+  }
+  historyLines.push(cpu.lastInput);
+  automaticLoads=0;
+  running=true;previous=performance.now();draw();
+}
+el('enter').onclick=()=>asking?launch():submitRecord();
+let claimRows=[];
+function fillClaim(values){
+  const inputs=Array.from(el('inputs').querySelectorAll('input'));
+  values.forEach((v,i)=>{if(inputs[i])inputs[i].value=v;});
+  (inputs[values.length]||inputs[0])?.focus();
+}
+async function dailyRecords(source){
+  const e=source.disk.entries.get('SINGIOR');
+  check(e?.length===640,'Formato giornaliero inatteso.');
+  const bytes=await source.disk.read(e.name),end=Number(decodeText(bytes.slice(0,4)));
+  check(Number.isInteger(end) && end>=2 && end<=e.size/640+1,'Contatore del giornaliero non valido.');
+  return Array.from({length:end-2},(_,i)=>bytes.slice((i+1)*640,(i+2)*640));
+}
+function filterClaims(){
+  const box=el('claimList'),filter=el('claimFilter').value.replace(/\D/g,'');
+  const options=[];
+  claimRows.forEach(({fields},i)=>{
+    if(fields.join('').includes(filter))options.push(new Option(fields.join(' / '),String(i)));
+  });
+  box.replaceChildren(...options);
+  if(options.length)box.selectedIndex=0;
+  el('claimCount').textContent=options.length+' di '+claimRows.length+' voci. Invio compila la maschera.';
+}
+el('claimFilter').oninput=filterClaims;
+el('chooseClaim').onclick=async()=>{
+  const source=cpu,form=source.form,historical=source.claims===6;
+  try{
+    const rows=[];
+    if(historical){
+      const e=source.disk.entries.get('INDSINSI');
+      check(e?.length===14,'Indice dei sinistri non riconosciuto.');
+      const data=await source.disk.read(e.name);
+      for(let j=0;j<data.length;j+=14){
+        const key=decodeText(data.subarray(j,j+10));
+        if(/^\d{10}$/.test(key))rows.push({fields:[key.slice(1,3),key.slice(3,5),key.slice(5),key[0]]});
+      }
+    }else{
+      for(const row of await dailyRecords(source)){
+        const key=decodeText(row.subarray(0,21));
+        if(/^\d{10}/.test(key))rows.push({fields:[key.slice(0,2),key.slice(2,4),key.slice(4,9),key[9]],
+          policy:[key.slice(10,13),key.slice(13,15),key.slice(15,21)]});
+      }
+    }
+    if(source!==cpu || form!==cpu.form)return;
+    claimRows=rows;
+    el('claimTitle').textContent=historical?'E4 · Indice storico per numero':
+      source.claims===1?'E4 · Riprendi i dati di polizza da una denuncia':'E4 · Denunce del giornaliero';
+    el('claimFilter').value='';filterClaims();
+    el('claimPicker').showModal();el('claimFilter').focus();
+  }catch(e){el('status').textContent=e.message;}
+};
+el('cancelClaim').onclick=()=>el('claimPicker').close();
+el('claimPicker').onclose=()=>{claimRows=[];el('claimList').replaceChildren();};
+el('claimForm').onsubmit=e=>{
+  e.preventDefault();
+  const picked=claimRows[el('claimList').value];
+  if(!picked)return;
+  const [year,prefix,number,company]=picked.fields;
+  el('claimPicker').close();
+  if(cpu.claims===1)fillClaim([year,prefix,company,...picked.policy]);
+  if(cpu.claims===2)fillClaim(['2','',company,prefix,number,...Array(5).fill('')]);
+  if(cpu.claims===3)fillClaim(picked.fields);
+  if(cpu.claims===6){
+    const key=[company,year,prefix,number];
+    if(cpu.form.index===4){diagnostic.claimKey=key;fillClaim(['2']);submitRecord();}
+    else fillClaim(key);
+  }
+};
+el('reprintClaims').onclick=async()=>{
+  const source=cpu,form=source.form;
+  try{
+    const records=await dailyRecords(source);
+    if(source!==cpu || form!==cpu.form)return;
+    // The original choice 5 skips entries with S in the print flag.
+    // Clear that flag for this print job only, never on disk.image.
+    const temp=new Map();
+    records.forEach((row,i)=>{if(row[571]===0xe2){row[571]=64;temp.set(i+2,row);}});
+    source.overlay.set('SINGIOR',temp);
+    source.files.get(1).buffer=null;
+    fillClaim(['5',...Array(9).fill('')]);submitRecord();
+  }catch(e){el('status').textContent=e.message;}
+};
+el('undoClaims').onclick=()=>{
+  mounted.disk.undoClaims();
+  mounted.copyInfo='Operazione E4 annullata.';draw();
+  el('inputs').querySelector('input')?.focus({preventScroll:true});
+};
+el('discardClaims').onclick=()=>el('claimReview').close();
+el('claimReview').onclose=()=>{
+  if(mounted)mounted.claimTrial=null;
+  el('inputs').querySelector('input')?.focus({preventScroll:true});
+};
+el('applyClaims').onclick=()=>{
+  mounted.disk.applyClaims(mounted.claimTrial);
+  mounted.copyInfo='E4 applicata in memoria. Salva copia DSK per conservarla.';
+  el('claimReview').close();draw();
+};
+// The service disk programs handle READ and record selection on the CPU.
+// The buttons send the same number as a manually typed entry.
+function browseRecords(direction){
+  if(!diagnostic?.pageSize || !cpu?.form || running || busy)return;
+  const first=cpu.words.getUint16(0x554),step=diagnostic.pageSize;
+  const target=direction<0?Math.max(1,first-step):first+step;
+  if(target>cpu.br(61))return;
+  const input=el('inputs').querySelector('input');
+  if(input){input.value=String(target);submitRecord();}
+}
+el('prevRecords').onclick=()=>browseRecords(-1);
+el('nextRecords').onclick=()=>browseRecords(1);
+function refreshMotion(code){
+  // The program may still have the old record in its physical read buffer.
+  for(const file of cpu.files.values())if(file.name==='MOVICODI'){
+    file.buffer=null;file.previousBuffer=null;
+  }
+  mounted.copyInfo=cpu.disk.changes?'Salva una copia DSK prima di chiudere.':'Modifiche annullate.';
+  el('inputs').querySelector('input').value=String(code);
+  submitRecord();
+}
+el('editMotion').onclick=async()=>{
+  const source=cpu,select=el('motionCode');
+  try{
+    const raw=await source.disk.read('MOVICODI',0,78*99);
+    if(cpu!==source || running || busy)return;
+    const options=[];
+    for(let i=0;i<99;i++){
+      const code=String(i+1).padStart(2,'0');
+      const text=decodeText(raw.slice(i*78+2,i*78+22)).trimEnd();
+      const option=new Option(code+'   '+text,code);
+      option.disabled=!/[A-Z]/.test(text);
+      option.dataset.value=text;
+      options.push(option);
+    }
+    select.replaceChildren(...options);
+    const current=source.words.getUint16(0x554)-1;
+    const initial=options.slice(current,current+diagnostic.pageSize).find(o=>!o.disabled) ||
+      options.find(o=>!o.disabled);
+    check(initial,'Nessuna descrizione modificabile.');
+    select.value=initial.value;
+    el('motion').showModal();
+    select.onchange();
+  }catch(e){el('status').textContent=e.message;}
+};
+el('motionCode').onchange=()=>{
+  el('motionError').textContent='';
+  el('motionText').value=el('motionCode').selectedOptions[0].dataset.value;
+  el('motionText').focus();el('motionText').select();
+};
+el('cancelMotion').onclick=()=>el('motion').close();
+el('motionForm').onsubmit=async e=>{
+  e.preventDefault();
+  const code=Number(el('motionCode').value),source=cpu;
+  try{
+    await source.disk.editMovement(code,el('motionText').value.toUpperCase());
+    el('motion').close();
+    if(source===cpu)refreshMotion(code);
+  }catch(err){el('motionError').textContent=err.message;}
+};
+el('motion').onclose=()=>{
+  el('motionCode').replaceChildren();el('motionText').value='';
+};
+el('undoMotion').onclick=()=>refreshMotion(cpu.disk.undoMovement());
+function downloadCopy(file,filename){
+  const link=document.createElement('a'),url=URL.createObjectURL(file);
+  link.href=url;link.download=filename;
+  link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);draw();
+  el('inputs').querySelector('input')?.focus({preventScroll:true});
+}
+el('exportCopy').onclick=()=>{
+  mounted.copyInfo='Esportazione della copia DSK avviata.';
+  downloadCopy(cpu.disk.image,'Copia_4400.dsk');
+};
+el('saveFloppy').onclick=()=>{
+  const drive=modifiedFloppy();
+  if(!drive)return;
+  mounted.floppyInfo='Esportazione IMD avviata.';
+  downloadCopy(drive.image,'Copia_4000.imd');
+};
+function modifiedFloppy(){
+  const current=mounted?.disk.floppy;
+  return current?.changes?current:mounted?.media?.find(x=>x.drive.changes)?.drive;
+}
+function redrawDirectory(){
+  reset();running=true;previous=performance.now();draw();
+}
+el('undoFloppy').onclick=()=>{
+  cpu.disk.floppy.undo();
+  mounted.floppyInfo='Modifica annullata sulla copia in memoria.';
+  redrawDirectory();
+};
+el('docAdd').onclick=()=>{
+  el('documentForm').reset();el('docError').textContent='';
+  el('documentEntry').showModal();el('docName').focus();
+};
+el('cancelDoc').onclick=()=>el('documentEntry').close();
+el('docName').onchange=()=>{
+  const name=el('docName').value.trim().toUpperCase(),drive=cpu.disk.floppy;
+  const entry=drive.entries.get('DIRLISTF'),data=drive.records(entry.name);
+  for(let j=0;j<data.length;j+=40){
+    const text=decodeText(data.slice(j,j+40));
+    if(text.slice(0,17).trimEnd()!==name || drive.deleted(entry,j/40+1))continue;
+    el('docUnit').value=text.slice(17,21);
+    el('docMax').value=Number(text.slice(21,26));
+    el('docLines').value=Number(text.slice(26,31));
+    break;
+  }
+};
+el('documentForm').onsubmit=async e=>{
+  e.preventDefault();
+  const button=el('documentForm').querySelector('.primary');
+  if(button.disabled)return;
+  button.disabled=el('cancelDoc').disabled=true;
+  try{
+    await updateDocumentCatalog(profile,el('docName').value.trim().toUpperCase(),el('docUnit').value,
+                                el('docMax').valueAsNumber,el('docLines').valueAsNumber);
+    mounted.floppyInfo='Voce registrata su copia. Salva il floppy IMD per conservarla.';
+    el('documentEntry').close();redrawDirectory();
+  }catch(err){el('docError').textContent=err.message;}
+  finally{button.disabled=el('cancelDoc').disabled=false;}
+};
+el('documentEntry').oncancel=e=>{if(el('cancelDoc').disabled)e.preventDefault();};
+// The original programs initialize and draw format 03. The host takes
+// over here, before the editor-specific keyboard and file handlers.
+let letter=null;
+function openLetter([name,unit,rows,width]){
+  const drive=cpu.disk.floppy,title=name.trim(),create=cpu.editor==='SYSEDIT1';
+  check(drive && unit==='4000','Usa il 4000 con il supplemento documenti collegato.');
+  check(title,'Digita il nome nel campo 1 e premi Invio.');
+  const area=el('letter');
+  if(create){
+    check(rows && width,'Completa il numero di righe e la lunghezza.');
+    const plan=drive.planDocument(title,Number(width),Number(rows));
+    letter={title,width:plan.length,limit:plan.limit,create};
+    area.value='';
+  }else{
+    area.value=readDocument(drive,title);
+    letter={title,width:drive.entries.get(title).length,create};
+  }
+  area.readOnly=!create;
+  el('letterTitle').textContent=(create?'Nuovo documento · ':'Documento · ')+title;
+  el('saveLetter').hidden=!create;
+  el('printLetter').hidden=create;
+  el('letterHint').textContent=create?
+    'Invio va a capo. Registra sul 4000, poi usa Salva floppy IMD per conservare il documento dopo la chiusura.':
+    'Consultazione in sola lettura.'+(catalogEntry(drive,title)?'':' Voce depennata dal catalogo.');
+  el('letterError').textContent='';
+  updateLetterStatus();
+  el('textEditor').showModal();area.focus();
+}
+function updateLetterStatus(){
+  const area=el('letter'),value=area.value,at=area.selectionStart;
+  const rows=value.split('\n').length,col=at?at-value.lastIndexOf('\n',at-1):1;
+  el('letterStatus').textContent='Righe '+rows+(letter.limit?' / '+letter.limit:'')+
+    ' · Colonna '+col+' · Larghezza '+letter.width;
+}
+el('letter').onkeyup=el('letter').onclick=updateLetterStatus;
+el('letter').oninput=()=>{el('letterError').textContent='';updateLetterStatus();};
+async function leaveLetter(){
+  el('textEditor').close();letter=null;
+  automaticLoads=0;
+  await serviceDisk(cpu,true,{device:'D2',physical:'4400',name:'DOCMENU'});
+}
+el('closeLetter').onclick=()=>{
+  if(letter.create && el('letter').value && !window.confirm('Uscire senza registrare il testo?'))return;
+  void leaveLetter();
+};
+el('textEditor').oncancel=e=>{e.preventDefault();el('closeLetter').click();};
+el('saveLetter').onclick=async()=>{
+  if(!letter?.create || el('saveLetter').disabled)return;
+  const {title,width,limit}=letter;
+  el('saveLetter').disabled=el('closeLetter').disabled=el('letter').readOnly=true;
+  try{
+    const bytes=documentBytes(el('letter').value,width,limit);
+    await updateDocumentCatalog(profile,title,'4000',limit,bytes.length/width,{bytes,width});
+    mounted.floppyInfo=title+' registrato. Usa Salva floppy IMD per conservarlo.';
+    await leaveLetter();
+  }catch(err){
+    el('letterError').textContent=err.message;
+    el('letter').readOnly=false;el('letter').focus();
+  }finally{el('saveLetter').disabled=el('closeLetter').disabled=false;}
+};
+el('printLetter').onclick=()=>{
+  const rows=[],pages=[];
+  for(const line of el('letter').value.split('\n')){
+    rows.push(line.slice(0,132));
+    if(line.length>132)rows.push(line.slice(132));
+  }
+  if(rows.length>57*500){
+    el('letterError').textContent='Il documento supera il limite di 500 pagine per la stampa.';
+    return;
+  }
+  for(let i=0;i<rows.length;i+=57)pages.push(rows.slice(i,i+57).join('\n'));
+  presentPrint('IBM 5288 · '+letter.title,pages);
+};
+el('backList').onclick=()=>{
+  if(!diagnostic?.list || busy || running)return;
+  cpu=diagnostic.list;
+  diagnostic.list=null;
+  error='';historyLines=[];automaticLoads=0;draw();
+};
+function detailWarning(){
+  return cpu?.numericWarning && [5,6].includes(cpu.form?.index)
+    ?'Date degli incassi precedenti da verificare.':'';
+}
+function paperText(){
+  if(!cpu || el('printScreen').hidden)return '';
+  const title='IBM 5288    /    5281    /    24 × 80';
+  const warning=detailWarning();
+  return [title,'─'.repeat(80),cpu.display(),'─'.repeat(80),warning].join('\n');
+}
+let preview=null,systemJob=null;
+const pendingPrints=[];
+function presentPrint(title,pages,owner=mounted){
+  if(!pages.length || !owner)return;
+  pendingPrints.push({title,pages,owner});
+  void nextPrint();
+}
+async function nextPrint(){
+  if(systemJob)return;
+  while(pendingPrints.length && pendingPrints[0].owner!==mounted)pendingPrints.shift();
+  if(!pendingPrints.length)return;
+  const {title,pages,owner}=pendingPrints.shift();
+  systemJob={title,pages};
+  const status=preview?el('jobResult'):el('printState');
+  status.textContent=title+' · Preparazione…';
+  let result='';
+  try{
+    if(globalThis.printPanel5288){
+      result=await globalThis.printPanel5288();
+    }else{
+      window.print();
+      result='Stampa del browser. Puoi riaprire il tabulato.';
+    }
+  }catch{
+    result='Finestra non disponibile. Riapri il tabulato e usa Stampa / PDF.';
+  }finally{
+    if(owner===mounted)status.textContent=title+' · '+result;
+    systemJob=null;
+    if(pendingPrints.length)setTimeout(nextPrint,0);
+  }
+}
+function offerPrint(jobs){
+  if(!jobs.length || !el('autoPrint').checked || jobs.some(job=>job.partial))return;
+  const pages=[],labels=[],owner=mounted;
+  for(const {printer} of jobs.sort((x,y)=>x.printer.address.localeCompare(y.printer.address))){
+    const first=pages.length+1;
+    pages.push(...printer.pages.map(lines=>lines.join('\n')));
+    labels.push((printer.address==='8000'?'P1':'P2')+' '+first+(first===pages.length?'':'–'+pages.length));
+  }
+  const title='IBM 5288 · '+jobs[0].program+' · '+labels.join(' / ')+
+    (jobs.some(job=>job.warning)?' · Dati da verificare':'');
+  setTimeout(()=>{if(owner===mounted)presentPrint(title,pages,owner);},0);
+}
+function reportIssue(){
+  if(!cpu || (cpu.accept==null && !(cpu.moduleName==='INQTRA' && cpu.form?.index===3)))return '';
+  const text=cpu.display().replace(/\s+/g,' ');
+  if(/ERRORE LETTUR[AE] PIACONTI|LETTURA PIACONTI FALLITA/.test(text))
+    return 'Conto non trovato nel piano dei conti. Controlla il codice e il disco collegato.';
+  if(/ERRORE LETTUR[AE] MOVFATT/.test(text))
+    return 'Registro IVA incompleto. Verifica i movimenti delle fatture sul 4400.';
+  if(/RECORD TOT. FORNITORI NON TROVATO/.test(text))return 'Manca il record dei totali fornitori.';
+  if(/RAMO NON TROVATO/.test(text))return 'Ramo assente nel repertorio selezionato.';
+  return cpu.accept!=null && /\bERRORE\b|LAVORO INTERROTTO|COMPAGNIA NON TROVATA|NON STAMPABILE|NON TROVAT[OA]|LETTURA .* FALLITA/.test(text)?
+    'Verifica il messaggio del programma.':'';
+}
+function rememberPrints(){
+  if(!mounted || !cpu?.disk || cpu.pending || (!cpu.stop && !error))return;
+  const fresh=[];
+  for(const q of cpu.printers.values()){
+    if(!q.pages.length || mounted.jobs.get(q.address)?.printer===q)continue;
+    const failed=!!reportIssue();
+    const partial=!!error || cpu.stop.includes('bloccata') || failed ||
+      q.pages.every(lines=>!lines.join('').trim());
+    mounted.jobs.set(q.address,{printer:q,program:diagnostic.name,
+      partial,warning:cpu.numericWarning,updates:cpu.ramWrites});
+    fresh.push(mounted.jobs.get(q.address));
+  }
+  offerPrint(fresh);
+}
+function drawSpool(){
+  rememberPrints();
+  const box=el('spool'),queues=new Map();
+  for(const [address,job] of mounted.jobs)queues.set(address,job.printer);
+  for(const q of cpu?.printers.values()||[]){
+    if(q.pages.length || !queues.has(q.address))queues.set(q.address,q);
+  }
+  const done=!!error || (!!cpu?.stop && !cpu.pending && !cpu.request);
+  const key=[...queues.values()].map(q=>q.address+':'+q.records+':'+(mounted.jobs.get(q.address)?.program||'')).join(',')+' '+done;
+  if(box.dataset.key===key)return;
+  box.dataset.key=key;box.replaceChildren();
+  if(!queues.size)box.textContent='In attesa di apertura';
+  for(const [address,q] of queues){
+    const button=document.createElement('button'),job=mounted.jobs.get(address);
+    button.dataset.address=address;
+    button.textContent=(address==='8000'?'P1 · 8000':'P2 · 8001')+
+      (q.pages.length?' · '+(done?'Anteprima':'In corso')+' ('+q.pages.length+')':' · pronta');
+    button.disabled=!done || !job;
+    button.onclick=()=>openJob(address);
+    box.append(button);
+    if(job && done){
+      const label=document.createElement('div');
+      label.textContent=job.program+' · '+(job.partial?'parziale · ':'')+q.records+' record';
+      box.append(label);
+    }
+  }
+}
+function selectPages(){
+  if(!preview || preview.busy)return;
+  const from=el('fromPage').valueAsNumber,to=el('toPage').valueAsNumber;
+  const ok=Number.isInteger(from) && Number.isInteger(to) &&
+    from>=1 && from<=to && to<=preview.all.length;
+  preview.pages=ok?preview.all.slice(from-1,to):[];
+  el('pdf').disabled=!ok;el('send').disabled=!ok;
+  el('send').textContent='Stampa con macOS…';
+  el('jobResult').textContent=ok?'':'Scegli un intervallo valido.';
+  el('rangeCount').textContent=ok?preview.pages.length+' di '+preview.all.length+' pagine':'';
+  el('sheets').replaceChildren(...preview.pages.map((text,j)=>{
+    const sheet=document.createElement('pre');sheet.textContent=text;
+    sheet.setAttribute('aria-label','Pagina '+(from+j));return sheet;
+  }));
+  el('sheets').scrollTop=0;
+}
+el('fromPage').oninput=el('toPage').oninput=selectPages;
+function openJob(address){
+  const job=mounted.jobs.get(address);
+  if(!job)return;
+  const q=job.printer;
+  preview={address,all:q.pages.map(lines=>lines.join('\n'))};
+  el('jobTitle').textContent=job.program+'  /  '+(address==='8000'?'P1 · 8000':'P2 · 8001')+'  /  '+q.pages.length+' pag.';
+  el('jobInfo').textContent=(job.partial?'Tabulato incompleto o vuoto. Stampa automatica sospesa. ':'')+
+    (job.warning?'Dati da verificare. ':'')+
+    (job.updates?job.updates+' aggiornamenti simulati in RAM. ':'')+
+    (globalThis.printPanel5288?'Stampa con macOS':'Anteprima locale');
+  el('send').hidden=!globalThis.printPanel5288;
+  el('fromPage').max=el('toPage').max=q.pages.length;
+  el('fromPage').value=1;el('toPage').value=q.pages.length;
+  selectPages();
+  el('preview').showModal();
+}
+function closePreview(){
+  if(preview?.busy)return;
+  el('preview').close();
+  el('sheets').replaceChildren();preview=null;
+  if(cpu?.accept!=null || cpu?.form?.readOnlyPage)el('enter').focus({preventScroll:true});
+  else if(cpu?.form)el('inputs').querySelector('input:not([type=hidden])')?.focus({preventScroll:true});
+}
+el('dismiss').onclick=closePreview;
+el('preview').oncancel=e=>{e.preventDefault();closePreview();};
+el('empty').onclick=()=>{
+  mounted.jobs.delete(preview.address);
+  if(cpu.printers.has(preview.address))cpu.printers.set(preview.address,new Printer5288(preview.address));
+  closePreview();drawSpool();
+};
+el('send').onclick=()=>{
+  if(!systemJob && preview?.pages.length)
+    presentPrint('IBM 5288 · '+el('jobTitle').textContent,preview.pages);
+};
+el('pdf').onclick=()=>window.print();
+globalThis.onbeforeprint=()=>{
+  const paper=el('paper');
+  const job=systemJob||preview;
+  if(!job){paper.textContent=paperText();return;}
+  paper.className='job';
+  paper.replaceChildren(...job.pages.map(text=>{
+    const span=document.createElement('span');span.textContent=text;return span;
+  }));
+};
+globalThis.onafterprint=()=>{el('paper').textContent='';el('paper').className='';};
+el('printScreen').onclick=()=>{
+  window.print();
+  if(cpu?.form?.readOnlyPage)el('enter').focus({preventScroll:true});
+  else el('inputs').querySelector('input:not([type=hidden])')?.focus({preventScroll:true});
+};
+el('cmd2').onclick=()=>submitRecord(2);
+el('cmd0').onclick=()=>submitRecord(0);
+// The IBM command key is a prefix. A macOS shortcut held with another
+// key must never leave the next digit armed.
+let metaForm=null,cmdForm=null,cmdDigit=null;
+function canCmd(){
+  return cpu?.form && !cpu.form.previewOnly && !cpu.editor && !cpu.inCommon && !diagnostic?.service &&
+    cpu.stop && !busy && !error && !asking && !document.querySelector('dialog[open]');
+}
+function setCmd(enabled=false){
+  cmdForm=enabled && canCmd()?cpu.form:null;
+  el('cmd').setAttribute('aria-pressed',String(!!cmdForm));
+  el('cmdKeys').hidden=!cmdForm;
+  el('cmdState').textContent=cmdForm?'CMD · 0–9':'';
+}
+function sendCmd(digit){
+  const active=cmdForm && cmdForm===cpu?.form && canCmd();
+  setCmd();
+  if(active)submitRecord(digit);
+}
+el('cmd').onclick=()=>setCmd(!cmdForm);
+for(let n=0;n<10;n++){
+  const key=document.createElement('button');
+  key.textContent=n;key.setAttribute('aria-label','CMD-'+n);
+  key.onclick=()=>sendCmd(n);el('cmdKeys').append(key);
+}
+function cancelCmd(){metaForm=null;cmdDigit=null;setCmd();}
+window.addEventListener('blur',cancelCmd);
+document.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('#cmd,#cmdKeys'))cancelCmd();
+});
+document.addEventListener('keydown',e=>{
+  if(cmdDigit===e.code && e.repeat){e.preventDefault();e.stopImmediatePropagation();return;}
+  if(e.key==='Meta'){
+    if(!e.repeat)metaForm=canCmd() && !e.shiftKey && !e.ctrlKey && !e.altKey &&
+      !e.target.closest('aside,dialog,select')?cpu.form:null;
+    return;
+  }
+  metaForm=null;
+  if(!cmdForm)return;
+  if(e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.isComposing || !canCmd() || cmdForm!==cpu.form){
+    setCmd();return;
+  }
+  if(/^[0-9]$/.test(e.key) || e.key==='Escape'){
+    e.preventDefault();e.stopImmediatePropagation();
+    cmdDigit=e.code;
+    if(e.key==='Escape')setCmd();else if(!e.repeat)sendCmd(Number(e.key));
+  }else setCmd();
+},true);
+document.addEventListener('keyup',e=>{
+  if(cmdDigit===e.code)cmdDigit=null;
+  if(e.key!=='Meta')return;
+  if(metaForm && metaForm===cpu?.form && !e.metaKey && canCmd())setCmd(!cmdForm);
+  metaForm=null;
+},true);
+el('sampleBranch').onclick=async()=>{
+  const source=cpu,form=source.form;
+  try{
+    const rows=await museumRows(source.disk,'ANAREPRE',80);
+    if(cpu!==source || source.form!==form)return;
+    const row=rows.find(r=>/^\d{6}/.test(r) && r.slice(0,6)!=='000000' && r.slice(0,6)!=='999999');
+    check(row,'Nessun ramo disponibile.');
+    fillClaim([row[0],row.slice(1,4),row.slice(4,6),'01','01','80','31','12','90','1']);
+  }catch(e){if(source===cpu)el('status').textContent=e.message;}
+};
+el('restartApp').onclick=()=>{
+  if(!diagnostic || !cpu?.disk)return;
+  reset();running=true;previous=performance.now();draw();
+};
+el('menu').onclick=async()=>{
+  const system=profile,root=rootProgram;
+  if(system?.disk){
+    const source=cpu;
+    running=false;
+    try{
+      const data=await system.disk.read(root.name);
+      if(rootProgram!==root || system!==profile || source!==cpu)return;
+      loadBinary(data,root.name);
+    }catch(e){if(source===cpu)el('status').textContent=e.message;return;}
+  }else loadBinary(root.bytes,root.name);
+  running=true;previous=performance.now();draw();
+};
+el('restore').onclick=()=>prompt4000();
+el('debug').onclick=()=>{
+  if(terminal){terminal=false;if(asking){asking=false;reset();}else{running=false;draw();}}
+  else prompt4000();
+};
+el('pname').oninput=()=>{el('pname').value=el('pname').value.toUpperCase();};
+document.onkeydown=e=>{
+  if(document.querySelector('dialog[open]'))return;
+  if(e.ctrlKey || e.metaKey || e.altKey || e.isComposing)return;
+  const cmd=e.key==='F2'?el('cmd2'):e.key==='F10'?el('cmd0'):null;
+  if(cmd && !cmd.hidden && !e.shiftKey){
+    e.preventDefault();if(!e.repeat)cmd.click();return;
+  }
+  if(e.key==='Escape'){e.preventDefault();if(!e.repeat){if(diagnostic && profile)el('menu').onclick();else prompt4000();}return;}
+  if((cpu?.accept!=null || cpu?.form?.readOnlyPage) && e.key==='Enter' && (e.target===document.body || e.target===el('enter'))){
+    e.preventDefault();if(!e.repeat)submitRecord();return;
+  }
+  if(!asking || !fields.includes(e.target.id))return;
+  const i=fields.indexOf(e.target.id);
+  if(e.key==='Enter'){e.preventDefault();if(!e.repeat)launch();}
+  if(e.key==='ArrowDown' || e.key==='ArrowUp'){
+    e.preventDefault();el(fields[(i+(e.key==='ArrowDown'?1:2))%3]).select();
+  }
+};
+function catalog(){
+  el('directory').replaceChildren();
+  for(const name of programs.keys()){
+    const btn=document.createElement('button');
+    btn.textContent=name;
+    btn.onclick=()=>{
+      if(!asking)prompt4000();
+      el('pname').value=name;el('notice').textContent='';el('pname').focus();
+    };
+    el('directory').append(btn);
+  }
+}
+let automaticLoads=0;
+function loadBinary(bytes,name,system=profile,chain=null,device='4400'){
+  const fresh=new CPU5288(bytes,true,system,device);
+  fresh.pauseDetails=true;
+  if(!system?.disk)unmount4400();
+  profile=system;
+  historyLines=[];diagnostic={bytes,name,device};
+  if(device==='4000' && String.fromCharCode(...bytes.slice(0x540,0x54f))==='LAB5288-VIEW-01'){
+    diagnostic.service=true;
+    const rows=bytes[0x550];
+    diagnostic.serviceMenu=rows===255;
+    diagnostic.pageSize=diagnostic.serviceMenu || name==='STAMPTAB'?0:name==='GEST512'?1:[6,12].includes(rows)?rows:13;
+    diagnostic.motion=name==='GESMOV' && rows===12;
+  }
+  if(!chain)rootProgram=diagnostic;
+  automaticLoads=chain?automaticLoads+1:0;
+  route=chain?.slice(-8)||[];
+  cpu=fresh;terminal=false;asking=false;error='';running=false;
+  el('bank').value='48';
+  draw();
+}
+el('binary').onclick=()=>el('bin').click();
+el('clearProfile').onclick=()=>{
+  unmount4400();profile=null;
+  if(diagnostic)prompt4000('Configurazione scollegata.');
+  else draw();
+};
+async function openBinaries(files){
+  check(files.length>=1 && files.length<=32,'Seleziona fino a 32 file BIN.');
+  const items=await Promise.all(files.map(async file=>{
+    check(file.size<=1024*1024,'File BIN oltre 1 MiB.');
+    return {name:file.name,bytes:new Uint8Array(await file.arrayBuffer())};
+  }));
+  if(items.length===1)return loadBinary(items[0].bytes,items[0].name,profile?.disk?null:profile);
+  const parts=items.find(x=>decodeText(x.bytes.subarray(0,8))==='SYSIPL  ');
+  const ipl=items.find(x=>x!==parts && x.bytes.length>=65536 && x.bytes[1]&128);
+  check(parts && ipl,'Scegli insieme SYSIPL e PARTS con i moduli da provare.');
+  const system=foregroundProfile(ipl.bytes,parts.bytes);
+  const modules=items.filter(x=>x!==parts && x!==ipl);
+  system.modules=new Map();
+  for(const item of modules){
+    const key=decodeText(item.bytes.subarray(0,8)).trim();
+    check(key && !system.modules.has(key),'Nome modulo assente o duplicato.');
+    new CPU5288(item.bytes,true,system);
+    system.modules.set(key,item);
+  }
+  const program=modules[0];
+  if(program)return loadBinary(program.bytes,program.name,system);
+  if(diagnostic)return loadBinary(diagnostic.bytes,diagnostic.name,system);
+  unmount4400();profile=system;
+  prompt4000('Sistema pronto. Ora seleziona il modulo con Analizza BIN.');
+}
+el('bin').onchange=async e=>{
+  const files=Array.from(e.target.files);if(!files.length)return;
+  e.target.value='';running=false;draw();
+  try{
+    await openBinaries(files);
+  }catch(err){el('status').textContent=err.message;}
+};
+
+let painted=null, writes=-1, cells=[], selected=-1, statusVisible=false,attached=false;
+let blink=typeof matchMedia==='undefined' || !matchMedia('(prefers-reduced-motion: reduce)').matches;
+function phase(t){
+  el('screen').className=blink && Math.floor(t/450)%2?'off':'';
+  el('blink').textContent=blink?'Lampeggio attivo':'Lampeggio sospeso';
+}
+el('blink').onclick=()=>{blink=!blink;phase(performance.now());};
+function describe(){
+  const cell=cells[selected];
+  el('cell').textContent=cell?
+    'R'+(cpu?.showStatus && selected<80?0:1+Math.floor(selected/80))+' C'+(1+selected%80)+'  ·  '+(cell.native?'NC ':'EBCDIC ')+
+    hex(cell.byte,2)+'  ·  '+(cell.marker?'Codice ':'Attributo ')+hex(cell.attr,2):
+    'Seleziona una cella del video';
+}
+el('screen').onclick=e=>{
+  const r=el('screen').getBoundingClientRect();
+  const col=Math.floor(80*(e.clientX-r.left)/r.width);
+  const row=Math.floor(24*(e.clientY-r.top)/r.height);
+  selected=row>=0 && row<24 && col>=0 && col<80 ? row*80+col : -1;
+  describe();
+};
+function style(cell){
+  if(cell.marker) return '';
+  const n=cell.hidden?cell.attr&16:cell.attr;
+  return [n&1?'rev':'',n&2?'hi':'',n&4?'ul':'',n&8?'blink':'',n&16?'sep':'',
+          cell.over?'over':''].filter(Boolean).join(' ');
+}
+function paintInputs(){
+  const box=el('inputs');
+  box.replaceChildren();
+  if(!cpu?.form)return;
+  const inputs=cpu.form.fields.map(({pos,n,type,offset,returnAt},i)=>{
+    const input=document.createElement('input');
+    const masked=!!returnAt && cells[pos]?.hidden;
+    if(masked)input.type='password';
+    else if(cells[pos]?.hidden){
+      // A secondary, non-display field is unnecessary for consultation.
+      input.type='hidden';box.append(input);return input;
+    }
+    if(type===1 && n>1){
+      input.title='Testo fino a '+n+' caratteri';
+      if(cpu.form.fields.length===1 && n>=12)input.placeholder='Testo libero';
+    }
+    input.autocomplete='off';input.spellcheck=false;input.maxLength=n;
+    input.setAttribute('aria-label','Campo '+(i+1)+(type!==1?' · cifre':''));
+    input.style.left=(pos%80)+'ch';input.style.top=(Math.floor(pos/80)*1.26)+'em';
+    input.style.width=n+'ch';
+    if(cpu.disk && cpu.form.record && !masked){
+      const start=cpu.form.record+offset;
+      const value=decodeText(cpu.memory.subarray(start,start+n));
+      if((type===1?/^[A-Z0-9 ]+$/:/^[0-9]+$/).test(value))input.value=value.trimEnd();
+    }
+    input.onfocus=()=>input.select();
+    input.oninput=()=>{
+      input.value=input.value.toUpperCase().replace(type!==1?/[^0-9]/g:/[^A-Z0-9 ]/g,'').slice(0,n);
+      if(input.value.length===n)inputs[i+1]?.focus();
+    };
+    input.onkeydown=e=>{
+      if(e.key==='Enter'){
+        e.preventDefault();
+        if(!e.repeat)submitRecord();
+      }
+      if(e.key==='Backspace' && !input.value)inputs[i-1]?.focus();
+    };
+    box.append(input);
+    return input;
+  });
+  inputs[0]?.focus({preventScroll:true});
+  if(diagnostic?.claimKey && cpu.claims===6 && cpu.form.index===6){
+    fillClaim(diagnostic.claimKey);diagnostic.claimKey=null;
+  }
+}
+function paint(){
+  if(cpu===painted && writes===cpu?.writes && statusVisible===cpu?.showStatus && attached===cpu?.attached) return;
+  statusVisible=cpu?.showStatus;attached=cpu?.attached;
+  if(cpu!==painted) selected=-1;
+  painted=cpu;writes=cpu?.writes;
+  cells=cpu?.cells()||[];
+  describe();
+  const parts=[];
+  for(let row=0;row<24;row++){
+    const end=(row+1)*80;
+    for(let i=row*80;i<end && cpu;){
+      const start=i, classes=style(cells[i]);
+      let text='';
+      do {text+=cells[i++].char;} while(i<end && style(cells[i])===classes);
+      const span=document.createElement('span');
+      span.className=classes;
+      span.style.width=(i-start)+'ch';
+      span.textContent=text;
+      parts.push(span);
+    }
+    if(!cpu)parts.push(" ");
+    if(row<23) parts.push('\n');
+  }
+  el('screen').replaceChildren(...parts);
+  paintInputs();
+}
+function draw(){
+  if(terminal && !asking && cpu?.stop && !error){
+    prompt4000(el('program').value+' · '+cpu.stop+' dopo '+cpu.count.toLocaleString('it-IT')+' istruzioni. Pronto al prossimo caricamento.');
+    return;
+  }
+  el('loader').hidden=!asking;
+  el('inputs').hidden=asking || !cpu?.form;
+  el('drive').hidden=!mounted;
+  el('clearProfile').hidden=!profile && !mounted;
+  if(mounted){
+    const disk=mounted.disk,floppy=disk.floppy;
+    if(!busy && !error && cpu?.disk===disk && cpu.stop && cpu.overlay?.has('SINGIOR') &&
+       ((cpu.claims===1 && cpu.form?.index===8) || (cpu.claims===3 && cpu.form?.index===5))){
+      try{
+        disk.applyClaims(claimResult(cpu));cpu.overlay.clear();
+        mounted.copyInfo='Giornaliero aggiornato in memoria. Salva copia DSK per conservarlo.';
+      }catch(err){error=err.message;running=false;}
+    }
+    const active=mounted.media?.find(x=>x.drive===floppy);
+    el('floppy').textContent=floppy?(active?.name||'D1')+' · '+floppy.reads+' letture\n'+floppy.last+
+      (mounted.media?.length>1?' · Cambio automatico fra '+mounted.media.length+' floppy':''):'Nessun floppy collegato';
+    const dirty=modifiedFloppy();
+    el('floppyInfo').textContent=(dirty?'Modifiche su copia · '+dirty.changes+' · ':'')+(mounted.floppyInfo||'');
+    el('copyInfo').textContent=mounted.filename+(disk.changes?' · Modifiche in memoria '+disk.changes:'')+
+      (mounted.copyInfo?' · '+mounted.copyInfo:'');
+    el('attach').disabled=!!busy || !!(cpu?.files && [...cpu.files.values()].some(f=>f.floppy));
+    drawSpool();
+    el('ramInfo').textContent=cpu?.printUpdates && cpu.printers.size?
+      'Aggiornamenti solo in RAM · '+cpu.ramWrites+' · il disco resta invariato.':'';
+    el('activity').textContent=[disk.entries.size+' archivi · '+disk.reads+' letture',disk.last,
+      cpu?.disk?[...cpu.files.values()].map(f=>f.name).join(' · '):''].filter(Boolean).join('\n');
+    el('readLog').textContent=[...(floppy?.log||[]),...disk.log].reverse().join('\n');
+  }
+  el('profile').textContent=profile?(profile.disk?'DSK · '+profile.date.split('-').reverse().join('/'):'BIN')+' · P0 · base '+hex(profile.base,5)+' · '+profile.size/1024+' KiB · 24 × 80':
+    mounted?'Scegli programma e data per avviare.':'Apri una DSK oppure scegli SYSIPL, PARTS e il programma in Analizza BIN.';
+  el('screen').style.visibility=asking?'hidden':'visible';
+  el('enter').hidden=!asking && !cpu?.form?.fields.length && cpu?.accept==null && !cpu?.form?.readOnlyPage;
+  const browsing=diagnostic?.pageSize && cpu?.form && !error;
+  const editable=browsing && diagnostic.motion && mounted?.disk===cpu.disk && !busy && !!cpu.stop;
+  const backup=diagnostic?.serviceMenu && diagnostic.name==='COPIA' && cpu?.form && !error && !busy;
+  el('editMotion').hidden=!editable;
+  el('undoMotion').hidden=!editable || cpu.disk.lastEdit!=='movement';
+  const claimMenu=['INIZIO','GESINI'].includes(diagnostic?.name) && cpu?.form && !busy && !error;
+  el('undoClaims').hidden=!claimMenu || cpu.disk?.lastEdit!=='claims';
+  el('exportCopy').hidden=!backup && el('undoMotion').hidden && el('undoClaims').hidden &&
+    !(cpu?.claims && cpu.disk?.lastEdit==='claims' && cpu.form && !busy);
+  el('prevRecords').hidden=el('nextRecords').hidden=!browsing;
+  if(browsing){
+    const first=cpu.words.getUint16(0x554),step=diagnostic.pageSize;
+    el('prevRecords').disabled=first<=1;
+    el('nextRecords').disabled=first+step>cpu.br(61);
+    el('prevRecords').textContent=step===1?'Record precedente':'Pagina precedente';
+    el('nextRecords').textContent=step===1?'Record successivo':'Pagina successiva';
+  }
+  el('enter').textContent=cpu?.form?.readOnlyPage?'Avanti · ENTER':browsing?'Vai · ENTER':
+    backup?'Menu · ENTER':diagnostic?.service && !diagnostic.serviceMenu?'Prepara stampa · ENTER':'ENTER';
+  // Enable only after the program advertises both commands on its search form.
+  const format=cpu?.form?.index;
+  el('chooseClaim').hidden=!!busy || !!error || !(
+    (cpu?.claims===1 && format===8) || (cpu?.claims===2 && format===6) ||
+    (cpu?.claims===3 && format===5) || (cpu?.claims===6 && [4,6].includes(format)));
+  el('chooseClaim').textContent=cpu?.claims===1?'Riprendi polizza…':'Scegli sinistro…';
+  el('reprintClaims').hidden=!!busy || !!error || cpu?.claims!==2 || format!==6;
+  const directory=diagnostic?.name==='DIRLISTP' && format===1 && !busy && !error;
+  el('docAdd').hidden=!directory || !cpu.disk?.floppy?.entries.has('DIRECTWK');
+  el('undoFloppy').hidden=!directory || !cpu.disk?.floppy?.changes;
+  el('saveFloppy').hidden=!modifiedFloppy() || !!busy || !!asking || (running && !cpu?.stop);
+  if(cmdForm && (cmdForm!==cpu?.form || !canCmd()))cancelCmd();
+  el('cmd').hidden=!canCmd();
+  if(!cmdForm)el('cmdState').textContent=cpu?.lastInput?.startsWith('CMD-')?
+    cpu.lastInput.slice(0,5)+' inviato':'';
+  const transit=diagnostic?.name==='INQTRA';
+  if(cpu?.disk && diagnostic && format===(transit?13:0x19)){
+    const text=decodeText(cpu.video);
+    diagnostic.navigation=text.includes('CMD-0') && text.includes('CMD-2') ?
+      (transit?{search:13,list:14,pages:[9,10]}:{search:0x19,list:0x1a,pages:[5,6,7]}):null;
+  }
+  const nav=diagnostic?.navigation;
+  if(nav && [nav.search,nav.list].includes(format))diagnostic.list=null;
+  const inquiry=nav && !error && !asking;
+  const printable=inquiry && (format===nav.list || nav.pages.includes(format));
+  const navigation=inquiry && (format===nav.search || (printable && format!==7));
+  const menuCommand=!error && !asking && cpu?.disk && (
+    (format===9 && diagnostic?.name==='EMIVAR' && cpu.display().includes('CMD-0')) ||
+    (diagnostic?.device==='4000' && format===11 && decodeText(cpu.video).includes('CMD-0')) ||
+    (format===4 && ['PRD400','NOTEPT','STAANA','PRE300'].includes(diagnostic?.name) &&
+      /CMD *0 *={1,2}> *(RIENTRO )?INIZIO/.test(cpu.display())));
+  el('backList').hidden=!diagnostic?.list || !!busy || !(cpu?.stop || error);
+  el('printScreen').hidden=!browsing && !printable && !cpu?.form?.previewOnly;
+  el('cmd2').hidden=!navigation || format===nav.search;
+  el('cmd0').hidden=!navigation && !menuCommand;
+  el('sampleBranch').hidden=!!busy || !!error || diagnostic?.name!=='GESTRE' || format!==9 || cpu.form.fields.length!==10;
+  el('restartApp').hidden=!cpu?.disk || !diagnostic || !route.length;
+  el('restartApp').textContent='Riavvia '+(diagnostic?.name||'programma');
+  el('menu').hidden=!(diagnostic && profile);
+  el('menu').textContent=navigation?'Riavvia · Esc':'Torna al menu · Esc';
+  el('restore').hidden=!el('menu').hidden;
+  el('debug').textContent=terminal?(asking?'Debugger':'Ispeziona'):'Terminale';
+  el('directory').hidden=!asking;
+  el('program').hidden=terminal || !!diagnostic;
+  el('disk').hidden=!!diagnostic;
+  el('heading').textContent=diagnostic?(cpu.disk?'Programma · '+diagnostic.name:'Analisi · BIN'):asking?'Catalogo · 4000':terminal?el('program').value:'Programma';
+  el('run').hidden=el('step').hidden=el('reset').hidden=el('advance').hidden=asking;
+  el('blink').hidden=asking;
+  el('progress').textContent=diagnostic?[route.at(-1),cpu.numericWarning,cpu.lastAccess,cpu.attached?'5281 collegato · simulazione':'',
+    cpu.form?'Formato '+hex(cpu.form.index,2)+' a '+hex(cpu.form.start)+' · '+cpu.form.count+' testi · '+cpu.form.fields.length+' campi':''].filter(Boolean).join('\n'):'';
+  el('trace').textContent=diagnostic?diagnostic.name+'\nBR18 '+hex(cpu.br(18))+' · BR35 '+hex(cpu.br(35)):'';
+  if(diagnostic){
+    el('trace').textContent+='\n'+historyLines.join('\n')+(error?'\n'+error:'');
+    el('trace').scrollTop=el('trace').scrollHeight;
+  }
+  let ins;
+  if(cpu && !asking && !cpu.pending) {
+    try { ins=cpu.inspect(); } catch(e) { error=e.message; }
+  }
+  if(error || cpu?.stop) running=false;
+  el('state').textContent=asking?'Prompt simulato':error?'Arresto':cpu?.jobEnded?'Fine lavoro · Esc per il menu':cpu?.form?.previewOnly?'Sola lettura':cpu?.form || cpu?.accept!=null?'In attesa · ENTER':busy && busy===cpu?'Lettura in corso':cpu?.stop?'Fine prova':running?'In esecuzione':'In pausa';
+  el('run').textContent=running?'Pausa':cpu?.stop?'Ripeti':'Esegui';
+  el('run').disabled=!!error || (!!cpu && cpu===busy);
+  el('step').disabled=running || !!error || !!cpu?.stop;
+  el('advance').disabled=!!error || !(ins?.op===6 && !ins.indirect && ins.target===cpu?.pc);
+  el('status').textContent=error || (cpu?.stop?'Arresto simulato su '+cpu.stop+'. Seleziona un altro programma o premi Ripeti.':
+    (cpu?.last?'Ultima istruzione · '+cpu.last:'Pronto all’ingresso della partizione.'));
+  paint();
+  if(asking){
+    el('cell').textContent='Tab · campo successivo    ↑ ↓ · cambia campo';
+    el('status').textContent='Digita un nome dal catalogo e premi ENTER.';
+  } else describe();
+  if(diagnostic && !error && cpu.stop){
+    const info=route.at(-1)||diagnostic.name;
+    const single=cpu.form?.fields.length===1 && cpu.form.fields[0];
+    const chooseRow=cpu.form?.fields.length===2 && cells[cpu.form.fields[1].pos]?.hidden;
+    const hint=cpu.stop.startsWith('CMD non gestito')?'Il programma ha lasciato attiva la schermata. Scegli un comando indicato sul video.':
+      diagnostic.name==='GESINI'?'3 apre il giornaliero, 5 lo storico. Le operazioni 4 e 7 richiedono conferma prima di modificare la copia.':
+      cpu.claims===1 && format===8?'Riprendi polizza compila i primi sei campi da una denuncia. Tab cambia campo. Le date sono GGMMAA.':
+      cpu.claims===2 && format===6?'Scegli sinistro per una denuncia. Il codice 5 esclude quelle già stampate. Ristampa giornaliero le include.':
+      cpu.claims===3 && format===5?'Scegli sinistro compila la chiave dal giornaliero. Premi Invio per aprire la scheda.':
+      cpu.claims===6 && [4,6].includes(format)?'Scegli sinistro cerca per numero nello storico. Altrimenti usa i campi originali.':
+      cpu.claims===1 && format===15?'Controlla il codice liquidatore e conferma con Invio. Il programma registra la denuncia sulla copia.':
+      cpu.claims===6 && [12,13].includes(format)?'Digita il numero di riga o premi Invio per proseguire. CMD 9 torna alla ricerca.':
+      cpu.claims===7 && format===4?'Con 1 puoi lasciare vuoto il codice. Nella pagina seguente usa date GGMMAA.':
+      cpu.claims===9?'CMD 0 ricrea gli indici in prova. Inserire una data simula la cancellazione dei sinistri precedenti. CMD 3 termina.':
+      cpu.editor==='SYSEDIT1'?'Scrivi il nome e premi Invio per aprire l’editor ricostruito. Tab cambia campo. Con 0 righe riservi tutto lo spazio libero.':
+      cpu.editor==='SYSEDIT2'?'Scrivi il nome del documento sul 4000 e premi Invio. Usa Stampa / PDF nel lettore.':
+      diagnostic.name==='DOCMENU'?'1 crea un documento sul 4000, 2 apre il testo, 3 usa lo stesso lettore per Stampa / PDF, 4 mostra la lista. Salva floppy IMD conserva le modifiche.':
+      diagnostic.name==='DIRLISTP' && format===2?'Digita il nome da depennare e premi Invio. La modifica resta sulla copia in memoria.':
+      diagnostic.name==='DIRLISTP' && format===1?
+      (cpu.disk.floppy.entries.get('DIRLISTF')?.size?'Invio prosegue la lista o torna al menu documenti.':'Catalogo vuoto. Invio torna al menu documenti.'):
+      editable?'Digita un codice da 01 a 99 e premi Invio. Modifica descrizione lavora su una copia in memoria.':
+      backup?'Salva copia DSK esporta tutti i dati privati del 4400 su un nuovo file. Invio torna al menu.':
+      diagnostic.serviceMenu?'Scegli 1, 2 o 3 per consultare i record. 0 torna al menu iniziale.':
+      browsing && diagnostic.name.startsWith('LAB')?'Digita un numero di record e premi Invio. 0 torna al menu contabile. Le posizioni vuote sono conservate.':
+      browsing?'Ricostruzione in sola lettura. Digita un numero di record e premi Invio, oppure usa i pulsanti per sfogliare.':
+      diagnostic.name==='EMIVAR' && format===9?'Programma recuperato. Scelta documento verificata, operazioni successive sperimentali. F10 torna al menu.':
+      transit && format===13?'Digita 2 e premi Invio per la lista a video. F10 torna al menu iniziale.':
+      mountPrompt()?'Premi Invio per cercare il programma sul floppy D1 collegato.':
+      diagnostic.name==='INQSTO' && format===26 && cpu.disk?.floppy?.entries.has('STORNATE')?
+        'Sul supplemento demo prova 1 e 390980001 oppure 2 e ZZ980001. Sono esempi di fantasia.':
+      diagnostic.name==='GESTRE' && format===9?'Usa Ramo di esempio per compilare il primo ramo del repertorio. Controlla i valori prima di premere Invio.':
+      diagnostic.name==='PRE300' && format===4?'Digita 2 e premi Invio per la lista alfabetica. La scelta 1 usa la lista per codice ricostruita.':
+      diagnostic.name==='STAANA' && format===4?'Lista con tracciato adattato in memoria. Prova BA, Tab, BB e Invio. AA fino a ZZZZZZ stampa la lista completa.':
+      diagnostic.service?'Stampa ricostruita. Scegli 1 o 2, poi imposta il primo e l’ultimo record con Tab. Invio prepara il tabulato.':
+      single?.returnAt && cells[single.pos]?.hidden?'Campo riservato · massimo '+single.n+' caratteri. Premi ENTER per proseguire o Esc per il menu.':
+      single?.type===11 && single.n===1?'Digita una cifra e premi ENTER. Esc per il menu iniziale.':
+      chooseRow?'Digita la riga e premi ENTER. Lascia 00 per la pagina successiva.':
+      single && single.type===1 && single.n>1?
+      'Testo fino a '+single.n+' caratteri. Premi ENTER anche se resta spazio.':'Completa i campi e premi ENTER.';
+    const message=cpu.form?.previewOnly?'Anteprima in sola lettura. Modifiche disattivate. Premi Esc per tornare al menu iniziale.':
+      cpu.form?.readOnlyPage && cpu.claims===3?'Invio torna alla ricerca. CMD 5 annulla e CMD 6 ripristina la denuncia sulla copia.':
+      cpu.form?.readOnlyPage?'Scheda in sola lettura · ENTER per proseguire. '+detailWarning():
+      cpu.accept!=null?'Premi ENTER per confermare il messaggio.':busy===cpu?'Lettura in corso…':cpu.form?(cpu.form.fields.length?hint:'Formato senza campi disponibili.'):
+      diagnostic.list && cpu.stop.includes('scrittura su disco bloccata')?
+        'Scrittura bloccata. Nessun dato salvato. Premi Torna all’elenco.':
+      cpu.request?.physical==='4000'?'Il programma '+cpu.request.name+' richiede un floppy. Premi Collega floppy 2D.':
+      cpu.stop+(cpu.request?' · Modulo non collegato.':'');
+    el('status').textContent=[info,reportIssue(),message].filter(Boolean).join(' · ');
+    el('cell').textContent=el('status').textContent;
+    if((cpu.accept!=null || cpu.form?.readOnlyPage) && document.activeElement===document.body)el('enter').focus({preventScroll:true});
+  }
+  if(error){
+    const partial=diagnostic?.name==='STAANA' && error==='Cifra decimale non valida.' &&
+      cpu?.printers.get('8000')?.pages.length;
+    el('cell').textContent=error+(partial?' Stampa parziale. Riavvia STAANA e prova un intervallo più breve.':'')+
+      (cpu?.disk?' · Esc per il menu.':'');
+  }
+  el('pc').textContent=cpu?cpu.location():'—';
+  el('count').textContent=(cpu?.count||0).toLocaleString('it-IT');
+  el('writes').textContent=cpu?.writes||0;
+  el('instruction').textContent=asking?'Caricatore simulato':ins?ins.bytes+' · '+ins.name:'—';
+  const base=Number(el('bank').value);
+  el('regs').replaceChildren();
+  if(asking && !cpu){el('regs').textContent='Nessuna partizione caricata';}
+  if(cpu) for(let n=base;n<base+16;n++){
+    const span=document.createElement('span'), b=document.createElement('b');
+    b.textContent=hex(cpu.br(n)); span.append('BR'+n,b); el('regs').append(span);
+  }
+}
+function attempt(fn){
+  try {fn();} catch(e){error=e.message;running=false;}
+  draw();
+}
+function reset(){
+  if(diagnostic){loadBinary(diagnostic.bytes,diagnostic.name,profile,route,diagnostic.device);return;}
+  running=false;error='';cpu=null;
+  attempt(()=>{cpu=new CPU5288(programs.get(el('program').value));});
+}
+function mount(objects,title){
+  programs=objects;cpu=null;catalog();
+  el('disk').textContent=title;
+  el('program').replaceChildren(...Array.from(programs.keys(),n=>new Option(n,n)));
+  prompt4000();
+}
+let lastPhase=-1;
+// Host-side teaching activities. An actual matching disk module always takes precedence.
+const museumNames=new Map(Object.entries({
+  RELEMI:'Rami elementari',RELABI:'Polizza abitazione',REL59F:'Polizza famiglia',
+  RELGRI:'Polizza agricoltore',RELIND:'Polizza industriale',RELNEG:'Polizza commerciante',
+  RELCOM:'Commercio sicuro',STACOA:'Coassicurazione',PI3:'Preventivo vita',
+  STAVIN:'Vincolo R.C.',STACLI:'Anagrafica per codice',STAGEN:'Statistiche portafoglio',
+  ...Object.fromEntries(Array.from({length:6},(_,i)=>['DUMP'+(i+1),'Copia disco · parte '+(i+1)+' di 6'])),
+  COPIA1:'Copia del disco contabile',CARCAR:'Carico mensile · confronto',TOPE2:'Carico mensile',
+  CARNOME:'Carico per nominativo',RIGSTO:'Verifica indici stornate',
+  COPYDO:'Copia del portafoglio',SCAPTF:'Verifica e pulizia del portafoglio',
+  ANASOSP:'Sospesi in ordine alfabetico',GESQUI:'Quietanzamento di prova'
+}));
+function museumSort(a,b){return a<b?-1:a>b?1:0;}
+function museumPages(title,cols,lines){
+  const pages=[];
+  for(let i=0;i<lines.length;i+=48){
+    pages.push(['IBM 5288    FACSIMILE    '+title.toUpperCase()+'     PAG. '+(pages.length+1),
+      'RICOSTRUZIONE DIMOSTRATIVA   /   SENZA VALORE CONTRATTUALE', '',cols,
+      '-'.repeat(Math.max(66,cols.length)),...lines.slice(i,i+48)]);
+  }
+  return pages;
+}
+async function museumRows(disk,file,width){
+  const e=disk.entries.get(file);
+  check(e && e.length===width && e.size%width===0,'Formato inatteso per '+file);
+  const bytes=await disk.read(file),rows=[];
+  for(let j=0;j<bytes.length;j+=width){
+    if(e.label[122]!==64 && e.label[122] && bytes[j+width-1]===e.label[122])continue;
+    const r=decodeText(bytes.subarray(j,j+width)).replace(/[^ -~]/g,' ');
+    if(r.trim())rows.push(r);
+  }
+  return rows;
+}
+async function museumOpen(source,name){
+  const owner=mounted,title=museumNames.get(name);
+  const dump=/^DUMP[1-6]$/.test(name),copyDisk=name==='COPIA1';
+  const monthly=['CARCAR','TOPE2','CARNOME','GESQUI'].includes(name);
+  const verify=name==='RIGSTO';
+  const list=dump || copyDisk || monthly || verify || ['STACLI','ANASOSP','STAGEN','COPYDO','SCAPTF'].includes(name);
+  const media=owner.media?.find(x=>x.drive.entries.has('CARMESE'))?.drive;
+  const monthlyDisk=media || source.disk;
+  const rows=name==='ANASOSP'?await museumRows(source.disk,'SOSPESI',64):
+    monthly?await museumRows(monthlyDisk,'CARMESE',160):
+    dump || copyDisk || verify?[]:
+    name==='PI3'?[]:(await museumRows(source.disk,'PORTAFRC',512))
+      .filter(r=>/^\d{12}/.test(r) && r.slice(100,122).trim())
+      .sort((a,b)=>museumSort(a.slice(94,99)+a.slice(0,12),b.slice(94,99)+b.slice(0,12)));
+  if(cpu!==source || mounted!==owner)return;
+  const dialog=el('museum'),fields=el('museumFields'),button=el('museumPrint');
+  fields.replaceChildren();
+  el('museumRun').textContent=list?'Aggiorna anteprima':'Prepara';
+  el('museumTitle').textContent=title+'  ·  '+name;
+  el('museumInfo').textContent=list?'Il modulo originale manca. Questa lista viene calcolata sui record della copia in memoria.':
+    'Esercitazione in memoria. I valori sono di fantasia. Nessuna emissione reale o modifica al disco.';
+  el('museumCount').textContent=el('museumPaper').textContent='';
+  button.disabled=true;
+  const field=(label,value,min=0,max=999999999)=>{
+    const box=document.createElement('label'),x=document.createElement('input');
+    box.textContent=label;x.type='number';x.required=true;x.min=min;x.max=max;x.step=1;x.value=value;
+    box.append(x);fields.append(box);return x;
+  };
+  const pick=(label,choices)=>{
+    const box=document.createElement('label'),x=document.createElement('select');
+    box.textContent=label;
+    for(const [k,v] of choices)x.add(new Option(v,k));
+    box.append(x);fields.append(box);return x;
+  };
+  const str=(s,w)=>String(s).slice(0,w).padEnd(w);
+  const amount=n=>Math.round(n).toLocaleString('it-IT')+' L.';
+  const current=owner.museumRecords??=new Map();
+  let prepare;
+  if(dump || copyDisk){
+    const part=dump?Number(name.at(-1)):1,size=source.disk.image.size/(dump?6:1);
+    const start=(part-1)*size,end=start+size;
+    const save=document.createElement('button');
+    save.type='button';save.textContent=dump?'Salva parte '+part+' di 6':'Salva copia DSK';
+    fields.append(save);
+    el('museumInfo').textContent='Copia binaria privata in formato emulatore. Per ricomporre il disco unisci le sei parti della stessa sessione in ordine da 1 a 6. Non modificare la copia tra le esportazioni.';
+    save.onclick=()=>{if(cpu===source && owner===mounted)downloadCopy(source.disk.image.slice(start,end),
+      dump?'4400_PRIVATO.parte0'+part+'.bin':'4400_PRIVATO.dsk');};
+    prepare=()=>['DISCO 4400    /    COPIA LOCALE',[
+      'Primo settore    '+(1+start/256),'Ultimo settore   '+(end/256),'Byte             '+size,
+      'I dati includono le modifiche della sessione applicate al disco.']];
+  }else if(verify){
+    const drive=source.disk.floppy,entry=drive.entries.get('STORNATE');
+    check(entry?.length===512,'Formato stornate non riconosciuto.');
+    const data=await drive.read('STORNATE'),ids=[],plates=[];
+    for(let j=0;j<data.length;j+=512){
+      const num=1+j/512,r=decodeText(data.slice(j,j+512)),ptr=String(num).padStart(5,'0');
+      if(drive.deleted(entry,num) || !r.trim())continue;
+      check(/^\d{12}/.test(r),'Controlla il tracciato prima di rigenerare gli indici.');
+      ids.push(r[0]+r.slice(4,12)+ptr);
+      if(r.slice(243,251).trim())plates.push(r.slice(243,251)+ptr);
+    }
+    const results=[];
+    for(const [key,items] of [['INDCODST',ids],['INDTARST',plates]]){
+      const bytes=Uint8Array.from(items.sort().join(''),x=>CP037.indexOf(x)),old=await drive.read(key);
+      const same=old.length===bytes.length && old.every((v,i)=>bytes[i]===v);
+      results.push(key+'    '+items.length+' voci    '+(same?'coincide':'differente'));
+      const save=document.createElement('button');save.type='button';save.textContent='Salva '+key;
+      save.onclick=()=>downloadCopy(new Blob([bytes]),key+'_DEMO.bin');
+      fields.append(save);
+    }
+    el('museumInfo').textContent='Indici ricostruiti in memoria dai record dimostrativi del 4000 e confrontati con quelli del floppy. I due file sono esportabili separatamente in EBCDIC.';
+    prepare=()=>['RIGENERAZIONE DI PROVA    /    STORNATE',results];
+  }else if(monthly){
+    const resident=await museumRows(source.disk,'CARMESE',160);
+    const keys=new Set(resident.map(r=>r.slice(0,12)));
+    if(name==='CARNOME')rows.sort((a,b)=>museumSort(a.slice(28,50),b.slice(28,50)));
+    el('museumInfo').textContent=(media?'Dati del floppy 4000. ':'Dati dal disco 4400. ')+
+      'Confronto per i primi 12 caratteri. La coincidenza non dimostra che il periodo sia lo stesso. Nessun aggiornamento o incasso.';
+    prepare=()=>[name==='GESQUI'?'QUIETANZE DI PROVA   /   NESSUN INCASSO REGISTRATO':
+      'CARICO MENSILE    /    '+rows.length+' VOCI     /    4400 '+resident.length+' VOCI',
+      rows.map((r,i)=>str(i+1,6)+r.slice(28,50)+'  '+r.slice(0,12)+'  '+r.slice(74,82)+'  '+
+        (keys.has(r.slice(0,12))?'RIF. PRESENTE SU 4400':''))];
+  }else if(name==='COPYDO' || name==='SCAPTF'){
+    const copy=name==='COPYDO';
+    const item=source.disk.entries.get('PORTAFRC'),n=item.size/512;
+    const ids=new Set(),duplicates=new Set();
+    for(const row of rows){
+      const id=row.slice(0,12);
+      if(ids.has(id))duplicates.add(id);
+      ids.add(id);
+    }
+    const save=document.createElement('button');
+    save.type='button';
+    save.textContent=copy?'Salva copia DSK privata':'Esporta lista filtrata';
+    fields.append(save);
+    el('museumInfo').textContent=copy?
+      'La copia comprende il disco intero con i dati privati e gli indici collegati. Conservala in un luogo protetto.':
+      'Il filtro esclude record vuoti, marcati come cancellati o privi di codice polizza numerico e nome. Conserva i duplicati per la verifica. Il disco resta invariato.';
+    save.onclick=()=>{
+      if(owner!==mounted || cpu!==source)return;
+      if(copy)downloadCopy(source.disk.image,'Copia_portafoglio_PRIVATA.dsk');
+      else downloadCopy(new Blob([rows.join('\n')],{type:'text/plain;charset=utf-8'}),'Portafoglio_filtrato_PRIVATO.txt');
+    };
+    prepare=()=>['PORTAFRC    /    CONTROLLO DELLA SELEZIONE',[
+      'Posizioni nel file       '+n,'Polizze selezionate      '+rows.length,
+      'Escluse dal filtro       '+(n-rows.length),'Codici ripetuti          '+duplicates.size,
+      '',copy?'Il salvataggio include anche i record esclusi.':'Il file di testo serve alla consultazione e non sostituisce un DSK.']];
+  }else if(list){
+    const from=name==='STACLI'?field('Dal codice',0,0,99999):null;
+    const to=from?field('Al codice',99999,0,99999):null;
+    prepare=()=>{
+      if(name==='STACLI'){
+        check(+from.value<=+to.value,'Controlla i due estremi.');
+        const group=new Map();
+        for(const row of rows){
+          const code=row.slice(94,99);
+          if(!/^\d{5}$/.test(code)||+code<+from.value||+code>+to.value)continue;
+          const key=code+'  '+row.slice(100,122)+'  '+row.slice(122,161);
+          group.set(key,1+(group.get(key)||0));
+        }
+        return ['COD.   CLIENTE                 INDIRIZZO                                POLIZZE',
+          [...group].map(([key,n])=>key+'  '+String(n).padStart(5))];
+      }
+      if(name==='STAGEN'){
+        const groups=new Map();
+        for(const row of rows){
+          const k=row.slice(4,6)+'      '+row.slice(53,56);
+          groups.set(k,1+(groups.get(k)||0));
+        }
+        return ['RAMO    PRODUTTORE       POLIZZE', [...groups.keys()].sort().map(k=>k+'              '+String(groups.get(k)).padStart(6))
+          .concat(['','TOTALE POLIZZE           '+String(rows.length).padStart(6)])];
+      }
+      if(name==='ANASOSP')return ['NOMINATIVO          RIFERIMENTO ARCHIVIO      ALTRI CAMPI',
+        rows.filter(r=>r.slice(21,38).trim()).map(r=>r.slice(21,38)+'   '+r.slice(0,21)+'     '+r.slice(38)).sort()];
+      throw Error('Selezione non riconosciuta.');
+    };
+  }else if(name==='PI3'){
+    const years=field('Durata in anni',10,1,60),payment=field('Versamento annuo in lire',500000,1,100000000);
+    const rate=field('Rendimento ipotetico in %',2,0,10);
+    el('museumInfo').textContent+=' Esempio matematico con versamenti a fine anno, senza tariffe, coperture, costi o imposte.';
+    prepare=()=>{
+      let v=0;const lines=[];
+      for(let year=1;year<=+years.value;year++){
+        v=v*(1+Number(rate.value)/100)+Number(payment.value);
+        lines.push(str(year,8)+str(amount(year*payment.value),23)+amount(v));
+      }
+      return ['ANNO    TOTALE VERSATO         MONTANTE IPOTETICO AL '+rate.value+'%',lines];
+    };
+  }else{
+    check(rows.length,'Nessuna polizza disponibile per la prova.');
+    const sel=pick('Riferimento in portafoglio',rows.map((r,j)=>[j,r.slice(0,12)+'   '+r.slice(100,122).trim()]));
+    const lien=name==='STAVIN',share=name==='STACOA';
+    const value=field(lien?'Importo vincolo in lire':share?'Premio totale in lire':'Capitale di esempio in lire',lien?3000000:share?1000000:10000000,1);
+    const opt=lien?pick('Operazione',[['1','Registra vincolo'],['0','Revoca vincolo'],['2','Consulta']]):
+      field(share?'Quota prima società in %':'Tasso di esempio per mille',share?60:3,1,share?99:1000);
+    const target=lien?pick('Beneficiario',[['Banco Demo','Banco Demo'],['Cassa Museo','Cassa Museo']]):null;
+    prepare=()=>{
+      const row=rows[+sel.value],key=name+'-'+row.slice(0,12),total=Number(value.value);
+      let body=[];
+      if(lien){
+        if(opt.value==='1')current.set(key,[target.value,amount(total)]);
+        if(opt.value==='0')current.delete(key);
+        body=current.has(key)?['Vincolo attivo in questa sessione',...current.get(key)]:['Nessun vincolo attivo in questa sessione'];
+      }else if(share){
+        const part=Math.round(total*Number(opt.value)/100);
+        body=['Premio totale   '+amount(total),'Societa Demo A  '+opt.value+'%   '+amount(part),
+          'Societa Demo B  '+(100-opt.value)+'%   '+amount(total-part)];
+      }else{
+        body=['Prodotto        '+title,'Capitale        '+amount(total),'Tasso           '+opt.value+' per mille',
+          'Premio di prova '+amount(total*opt.value/1000),'','Semplice calcolo dimostrativo. Nessuna tariffa storica applicata.'];
+      }
+      return ['RIFERIMENTO DI PROVA  '+row.slice(0,12),[row.slice(100,122),row.slice(122,161),'',...body]];
+    };
+  }
+  let pages=[];
+  function clear(){button.disabled=true;el('museumPaper').textContent=el('museumCount').textContent='';pages=[];}
+  fields.oninput=clear;
+  function run(){
+    clear();
+    try{
+      const [cols,lines]=prepare();
+      pages=museumPages(title,cols,lines);
+      check(pages.length,'Nessuna voce per questa selezione.');
+      el('museumPaper').textContent=pages[0].join('\n');
+      el('museumCount').textContent='Prima pagina di '+pages.length+' · '+lines.length+' righe · P1 / 8000';
+      button.disabled=false;
+      const printer={address:'8000',pages,records:lines.length};
+      owner.jobs.set('8000',{printer,program:name+' · demo',partial:false,updates:0,warning:''});
+    }catch(e){el('museumCount').textContent=e.message;}
+  }
+  el('museumForm').onsubmit=e=>{e.preventDefault();run();};
+  button.onclick=()=>{if(pages.length && owner===mounted)presentPrint('IBM 5288 · '+title+' · demo',pages.map(p=>p.join('\n')),owner);};
+  el('museumBack').onclick=()=>dialog.close();
+  dialog.onclose=()=>{
+    fields.replaceChildren();clear();fields.oninput=button.onclick=el('museumForm').onsubmit=dialog.onclose=null;
+    if(cpu===source && owner===mounted)void el('menu').onclick();
+  };
+  if(cpu!==source || mounted!==owner)return;
+  running=false;
+  dialog.showModal();
+  if(list)run();
+  (fields.querySelector('input,select')||el('museumRun')).focus();
+}
+async function serviceDisk(source,resume,request){
+  busy=source;
+  try{
+    if(request){
+      const {device,physical}=request;
+      let name=request.name;
+      check(automaticLoads<8,'Limite di otto caricamenti automatici raggiunto.');
+      let drive=physical==='4000'?source.disk.floppy:source.disk;
+      if(physical==='4000' && drive && !drive.entries.has(name) && mounted?.disk===source.disk){
+        const other=mounted.media?.find(x=>x.drive.entries.has(name));
+        if(other)drive=other.drive;
+      }
+      check(drive,'Collega un floppy 2D al 4000.');
+      const tables=physical==='4000' && source.moduleName==='PRD400' && name==='STATAB' &&
+        !drive.entries.has(name) && drive.entries.has('STAPIA');
+      if(tables)name='STAPIA';
+      if(physical==='4400' && mounted?.disk===source.disk && ['INQSTO','RIGSTO','CARCAR'].includes(name)){
+        const key=name==='CARCAR'?'CARMESE':'STORNATE';
+        const supplement=mounted.media?.find(x=>x.drive.entries.has(key))?.drive;
+        if(supplement && !source.disk.floppy?.entries.has(key))source.disk.floppy=supplement;
+        // Only our LAB5288 supplement uses the non-writing host comparisons.
+        const aux=source.disk.floppy?.entries.get(key);
+        if(aux && decodeText(aux.label.slice(95,102))==='LAB5288' && name!=='INQSTO'){
+          await museumOpen(source,name);return;
+        }
+      }
+      if(!drive.entries.has(name) && museumNames.has(name) && mounted?.disk===source.disk){
+        await museumOpen(source,name);
+        return;
+      }
+      let bytes=await drive.read(name);
+      if(source!==cpu)return;
+      // The recovered text printer calls an unsupported editor format.
+      // Route this exact menu entry to the existing read-only letter viewer.
+      const letterPrint=physical==='4400' && source.moduleName==='DOCMENU' && name==='PRINTEXT' &&
+        bytes.length===9984 && decodeText(bytes.subarray(0,8)).trim()==='SYSTEXT' &&
+        new DataView(bytes.buffer,bytes.byteOffset).getUint32(0x1c00)===0xcf800300 &&
+        drive.entries.has('SYSEDIT2');
+      if(letterPrint){
+        name='SYSEDIT2';bytes=await drive.read(name);
+        if(source!==cpu)return;
+      }
+      if([4,9].includes(source.claims) && source.ramWrites && mounted?.disk===source.disk){
+        const result=claimResult(source);
+        const totals=[];
+        for(const name of ['SINGIOR','STORSIN']){
+          const first=source.overlay.get(name)?.get(1);
+          if(!first)continue;
+          const old=Number(decodeText(await source.disk.read(name,0,4)));
+          if(source!==cpu)return;
+          const next=Number(decodeText(first.slice(0,4)));
+          check([old,next].every(v=>Number.isInteger(v) && v>=2),'Contatore sinistri inatteso.');
+          totals.push((name==='SINGIOR'?'Giornaliero':'Storico')+' '+(old-2)+' → '+(next-2));
+        }
+        mounted.claimTrial=result;
+        el('claimReviewTitle').textContent='E4 · '+result.summary;
+        el('claimCounts').textContent=[...totals,'',...result.counts,source.numericWarning].join('\n');
+        el('claimReview').showModal();
+      }
+      if(physical==='4000')source.disk.floppy=drive;
+      if(physical==='4400' && ['DIRLISTP','DIRUPDAT','SYSEDIT1','SYSEDIT2'].includes(name) &&
+         !source.disk.floppy?.entries.has('DIRLISTF') && mounted?.disk===source.disk){
+        const catalog=mounted.media?.find(x=>x.drive.entries.has('DIRLISTF'));
+        if(catalog)source.disk.floppy=catalog.drive;
+      }
+      rememberPrints();
+      const chain=name===rootProgram?.name?[]:[...route,device+' → '+physical+' · '+name];
+      if(tables)chain.push('D4 · 3 via STAPIA · tabelle provvigionali');
+      if(letterPrint)chain.push('E6 · 3 via SYSEDIT2 · Stampa / PDF');
+      loadBinary(bytes,name,profile,chain,physical);
+      if(tables && cpu.moduleName==='STAPIA' && cpu.programLength===34560){
+        // Use the two original menu choices only for verified prompts.
+        // Leave an unfamiliar screen to the operator.
+        const tab=cpu;
+        busy=tab;
+        try{
+          for(const [index,prompt,value] of [[5,'LISTE SEQUENZIALI','1'],[6,'LISTA TABELLE PROVVIGIONALI','3']]){
+            for(let k=0;k<20000 && !tab.stop;k++){
+              tab.step();
+              if(tab.pending)await tab.finishRead();
+              if(cpu!==tab)return;
+            }
+            if(tab.form?.index!==index || tab.form.fields.length!==1 ||
+               tab.form.fields[0].n!==1 || !tab.display().includes(prompt))break;
+            tab.submit([value]);
+          }
+        }catch(e){if(cpu===tab){error=e.message;running=false;}return;}
+        finally{if(busy===tab){busy=null;draw();}}
+      }
+    }else{
+      await source.finishRead();
+      if(source!==cpu)return;
+    }
+    running=resume;previous=performance.now();
+  }catch(e){if(source===cpu){error=e.message;running=false;}}
+  finally{if(busy===source){busy=null;draw();}}
+}
+function execute(n){
+  if(!diagnostic){cpu.run(n);return;}
+  for(let i=0;i<Math.min(n,256) && !cpu.stop;i++){
+    const line=cpu.location()+'  '+cpu.inspect().name;
+    cpu.step();
+    historyLines.push(line);
+    if(historyLines.length>10)historyLines.shift();
+    if(cpu.pending || (cpu.disk && (cpu.request?.physical==='4400' ||
+       (cpu.request?.physical==='4000' && cpu.disk.floppy)))){
+      serviceDisk(cpu,running,cpu.request);
+      return;
+    }
+    if(cpu.request){
+      const {device,physical,name}=cpu.request;
+      const item=device==='D2' && physical==='4400' && profile?.modules?.get(name);
+      if(!item)return;
+      check(automaticLoads<8,'Limite di otto caricamenti automatici raggiunto.');
+      const resume=running;
+      loadBinary(item.bytes,item.name,profile,[...route,device+' → '+physical+' · '+name]);
+      running=resume;previous=performance.now();
+      return;
+    }
+  }
+}
+// Drain disk reads within a short time slice while a print program runs.
+// Yield to animation frames so Esc and the debugger stay responsive.
+async function printSlice(source){
+  busy=source;
+  const until=performance.now()+12;
+  try{
+    for(let n=0;n<8192 && running && source===cpu && !source.stop;n++){
+      const pc=source.location();
+      source.step();
+      historyLines.push(pc+'  '+source.last);
+      if(historyLines.length>10)historyLines.shift();
+      if(source.pending)await source.finishRead();
+      if(source!==cpu)return;
+      if(source.request){
+        rememberPrints();
+        if(['4000','4400'].includes(source.request.physical))
+          await serviceDisk(source,running,source.request);
+        return;
+      }
+      if(performance.now()>=until)break;
+    }
+  }catch(e){if(source===cpu){error=e.message;running=false;}}
+  finally{
+    if(busy===source){busy=null;previous=performance.now();if(source===cpu)draw();}
+  }
+}
+function tick(t){
+  if(Math.floor(t/450)!==lastPhase){lastPhase=Math.floor(t/450);phase(t);}
+  if(running && !busy && cpu?.printUpdates && cpu.printers.size && el('rate').value!=='8000'){
+    printSlice(cpu);
+  }else if(running && !busy) {
+    const n=Math.floor(Math.min(100,t-previous)*Number(el('rate').value)/1000);
+    if(n>0){previous=t;attempt(()=>execute(n));}
+  }
+  requestAnimationFrame(tick);
+}
+el('program').onchange=()=>{
+  reset();
+  if(!error && ['CHARSET','ATTRIB'].includes(el('program').value)){
+    el('bank').value='48';
+    attempt(()=>{for(let i=0;i<64 && cpu.inspect().op===202;i++) cpu.step();});
+  }
+};
+el('reset').onclick=reset;
+el('run').onclick=()=>{
+  if(cpu.stop) reset();
+  running=!running;previous=performance.now();draw();
+};
+el('step').onclick=()=>attempt(()=>execute(1));
+el('advance').onclick=()=>attempt(()=>{running=false;cpu.run(cpu.br(cpu.inspect().a>>1)||65536);});
+el('bank').onchange=draw;
+el('examples').onclick=()=>mount(examples,'Otto esempi integrati');
+el('open').onclick=()=>el('file').click();
+el('file').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  e.target.value='';
+  if(mounted){await connect4000(file);return;}
+  running=false;draw();
+  try{
+    check(file.size<=1024*1024,'Dimensione superiore al profilo di laboratorio.');
+    mount(readIMD(new Uint8Array(await file.arrayBuffer())),file.name);
+  }catch(err){el('status').textContent=err.message+' Volume precedente conservato.';}
+};
+mount(examples,'Otto esempi integrati');
+
+requestAnimationFrame(tick);
+</script></html>
