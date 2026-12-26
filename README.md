@@ -92,6 +92,18 @@ Per le prove usa una cartella di lavoro esterna al repository e nomi
 di uscita nuovi. Tieni fuori dal controllo di versione immagini, firmware,
 esportazioni, documenti, stampe e copie del terminale con dischi incorporati.
 
+## Ringraziamenti
+
+Un grazie speciale a **David Gesswein**, autore del progetto
+[MFM Hard Disk Reader/Emulator](https://www.pdp8online.com/mfm/).
+Con il suo lettore ho creato un’immagine del disco fisso originale del mio
+IBM 5288. È da quella copia che ho potuto studiare gli archivi e vedere
+il gestionale tornare in funzione nel browser.
+
+Con lo stesso lettore ho salvato le immagini di molti altri dischi,
+anche di macchine rare come il **DMD1000** e il **SAGA FOX**.
+Grazie, David, per aver reso possibili tutti questi recuperi!
+
 ## Licenza
 
 La [licenza MIT](LICENSE) si applica al codice originale e alla
