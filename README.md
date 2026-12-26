@@ -1,5 +1,7 @@
 # IBM 5280 Emulator · 0.23
 
+**Italiano** · [English](README.en.md)
+
 Il progetto riproduce in un browser alcune funzioni del sistema distribuito
 IBM 5280, con particolare attenzione all’unità di controllo programmabile
 5288. Permette di eseguire esempi in assembler, esaminare le istruzioni,
@@ -106,6 +108,21 @@ Ho recuperato anche le immagini dei dischi da 8″ dei **General Processor
 Modello T**, prodotti nei primi anni Ottanta dal mio amico **Gianni Becattini**.
 
 Grazie, David, per aver reso possibili tutti questi recuperi!
+
+## Acknowledgments
+
+Special thanks to **David Gesswein**, creator of the
+[MFM Hard Disk Reader/Emulator](https://www.pdp8online.com/mfm/).
+I used his reader to image the original hard drive in my IBM 5288.
+That disk image let me explore the data files and see the insurance
+application running again, this time in a web browser.
+
+I’ve used the same reader to preserve many other drives, including those
+from rare machines such as the **DMD1000** and the **SAGA FOX**.
+I also recovered images of the 8-inch disks from **General Processor Modello T**
+computers built in the early 1980s by my friend **Gianni Becattini**.
+
+Thank you, David, for making all these recoveries possible!
 
 ## Licenza
 

@@ -9,6 +9,7 @@
 !/.github/workflows/
 !/.github/workflows/ci.yml
 !/README.md
+!/README.en.md
 !/asm5280.py
 !/bsc.py
 !/build5288.py
